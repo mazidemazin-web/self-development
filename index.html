@@ -176,23 +176,17 @@
 
   <!-- ===== HOME ===== -->
   <div class="body pageview show" id="p-home">
-    <div class="navtitle" style="display:flex;align-items:center;justify-content:space-between;">こんにちは、Mazinさん<span class="themebtn" id="themeBtn" title="ダーク/ライト切替">🌙</span></div>
-    <div class="navsub" id="homesub">FY2026「発信する」</div>
+    <div class="navtitle" style="display:flex;align-items:center;justify-content:space-between;"><span>こんにちは、<span id="uname">あなた</span>さん</span><span style="display:flex;gap:8px;"><span class="themebtn" id="setBtn" title="設定">⚙️</span><span class="themebtn" id="themeBtn" title="ダーク/ライト切替">🌙</span></span></div>
+    <div class="navsub" id="homesub"></div>
     <div class="focus" id="focusCard">
       <div class="k">TODAY'S FOCUS</div>
-      <div class="big">家族時間の不可侵<br>＋ ネスペ30分</div>
-      <div class="meta"><span>👨‍👩‍👧 最優先</span><span>📘 NW Sensei</span></div>
+      <div class="big" id="focusBig"></div>
+      <div class="meta" id="focusMeta"></div>
     </div>
-    <div class="card" style="border:1.5px solid var(--line);background:var(--tint-pink);">
-      <h3>🎯 7月の作戦「土台を固める月」</h3>
-      <div style="font-size:11.5px;color:var(--t3);line-height:1.6;margin-bottom:8px;">生後2ヶ月。攻めず、家族の土台と学習習慣を固める月。健康ファースト＆家族時間の不可侵を守る範囲で仕事を仕込む。</div>
-      <div style="font-weight:800;color:#ff5d8f;font-size:12.5px;margin:8px 0 4px;">👨‍👩‍👧 家族（最優先）</div>
-      <div style="font-size:12px;color:var(--t1);line-height:1.75;">・沐浴／夜間1回を<b>自分の固定担当</b>に<br>・夫婦の2人時間を月1回確保（先にカレンダーへ）<br>・成長記録を月1本（生後2ヶ月の写真・日記）</div>
-      <div style="font-weight:800;color:#3b6ef5;font-size:12.5px;margin:12px 0 4px;">📘 仕事・キャリア（仕込み）</div>
-      <div style="font-size:12px;color:var(--t1);line-height:1.75;">・ネスペ秋期へ、<b>朝30分の学習枠</b>を固定（教材は1冊に絞る）<br>・学んだ論点を週1でアウトプット<br>・15日CFレビューで積立の自動化を確認</div>
-      <div style="font-weight:800;color:#15a06a;font-size:12.5px;margin:12px 0 4px;">🗓 週次の流れ</div>
-      <div style="font-size:11.5px;color:var(--t2);line-height:1.75;">1週：担当固定＋教材を1冊に／朝枠設定<br>2週：成長記録1本／30分インプット開始<br>3週：夫婦2人時間確保／週1アウトプット・積立確認<br>4週：産後サポート振り返り／月末に学習進捗を反映</div>
-      <div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;font-size:11px;color:var(--t3);">運用：月曜15分CHO／7-15 CFレビュー／月末60分振り返り</div>
+    <div class="card" id="stratCard" style="border:1.5px solid var(--line);background:var(--tint-pink);cursor:pointer;">
+      <h3 id="stratTitle"></h3>
+      <div id="stratBody" style="font-size:12px;color:var(--t1);line-height:1.75;white-space:pre-wrap;"></div>
+      <div style="margin-top:9px;font-size:10px;color:var(--sub);">タップで編集 ✏️</div>
     </div>
     <div class="card" id="todayStatusCard">
       <h3>今日の記録 <span id="streakBadge" style="float:right;color:#ff7a00;font-weight:800;">🔥0日</span></h3>
@@ -201,7 +195,7 @@
       <div id="alertBox"></div>
     </div>
     <div class="card">
-      <h3>FY2026 総合進捗</h3>
+      <h3>総合進捗</h3>
       <div class="ring">
         <svg width="80" height="80" viewBox="0 0 80 80">
           <circle cx="40" cy="40" r="33" fill="none" stroke="#eef0f5" stroke-width="10"/>
@@ -212,17 +206,12 @@
       </div>
     </div>
     <div class="card">
-      <h3>8つの柱 進捗</h3>
-      <div class="pbrow"><span class="n">家族・関係</span><div class="track"><div class="fill" style="width:82%;background:#ff5d8f"></div></div><span class="v">82</span></div>
-      <div class="pbrow"><span class="n">体・健康</span><div class="track"><div class="fill" style="width:48%;background:#19c37d"></div></div><span class="v">48</span></div>
-      <div class="pbrow"><span class="n">知の探究</span><div class="track"><div class="fill" style="width:61%;background:#3b6ef5"></div></div><span class="v">61</span></div>
-      <div class="pbrow"><span class="n">発信</span><div class="track"><div class="fill" style="width:40%;background:#ff9f0a"></div></div><span class="v">40</span></div>
-      <div class="pbrow"><span class="n">資産・お金</span><div class="track"><div class="fill" style="width:67%;background:#7c4dff"></div></div><span class="v">67</span></div>
+      <h3>柱の進捗</h3>
+      <div id="pillarList"></div>
     </div>
     <div class="card">
       <h3>数値トレンド</h3>
-      <div class="miniseg" id="mSeg" style="margin-bottom:10px;">
-        <div class="on" data-m="weight">体重</div><div data-m="study">学習</div><div data-m="asset">資産</div><div data-m="passive">不労所得</div>
+      <div class="miniseg" id="mSeg" style="margin-bottom:10px;"></div><div data-m="asset">資産</div><div data-m="passive">不労所得</div>
       </div>
       <div id="mChart"></div>
       <div style="display:flex;gap:8px;align-items:center;margin-top:10px;">
@@ -254,8 +243,8 @@
 
   <!-- ===== PLAN ===== -->
   <div class="body pageview" id="p-plan">
-    <div class="navtitle">13年プラン</div>
-    <div class="navsub">FY2026 → FY2038・50歳で「世界を知る」</div>
+    <div class="navtitle">マイプラン</div>
+    <div class="navsub">年表とマンダラ・タップで詳細/編集</div>
     <div class="miniseg"><div class="on" data-seg="tl">年表</div><div data-seg="md">9マンダラ</div></div>
     <div id="seg-tl">
       <div class="tl" id="tlList"></div>
@@ -263,14 +252,13 @@
     <div id="seg-md" style="display:none;">
       <div class="mand" id="mandGrid"></div>
       <div style="text-align:center;font-size:11px;color:#aeb4c0;margin:8px 0 4px;">柱をタップ → 8つの具体目標を表示</div>
-      <div class="card" style="margin-top:9px;"><h3>家族を 7位→2位 へ ★</h3><div style="font-size:11.5px;color:var(--t2);line-height:1.6;">第一子誕生（2026/5/18）を機に、家族・関係を最重要価値観の筆頭に再配置。全ての意思決定はこの順位で判断。</div></div>
     </div>
   </div>
 
   <!-- ===== TEAM ===== -->
   <div class="body pageview" id="p-team">
     <div class="navtitle">スペシャルチーム</div>
-    <div class="navsub">10名のAI専門家・タップで召喚 🗣</div>
+    <div class="navsub">AI専門家チーム・タップで相談/編集 🗣</div>
     <div class="tgrid" id="teamGrid"></div>
   </div>
 
@@ -294,8 +282,8 @@
   <!-- ===== FAMILY ===== -->
   <div class="body pageview" id="p-family">
     <div class="navtitle">家族・人生の記録</div>
-    <div class="navsub">最重要価値観：関わる人を幸せに</div>
-    <div class="babychip"><div class="em">👶</div><div><div class="bt" id="babyAge">第一子</div><div class="bs">2026/5/18 誕生・新生児期 🌱</div></div></div>
+    <div class="navsub">大切な瞬間を記録しよう ❤️</div>
+    <div class="babychip" id="babyChip" style="display:none;"><div class="em">👶</div><div><div class="bt" id="babyAge"></div><div class="bs" id="babyMeta"></div></div></div>
     <div class="card addbtn" style="background:var(--tint-pink);" id="addRecBtn"><h3 style="color:#ff5d8f;margin:0;">＋ 記録を追加</h3></div>
     <div class="card"><h3>最近の記録</h3><div id="recList"></div></div>
   </div>
@@ -356,256 +344,275 @@ function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){re
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); }
 let store = load();
 const today = ()=> new Date().toISOString().slice(0,10);
-
-/* ---------- data ---------- */
-const HABITS=[
-  [1,"健康ファースト（睡眠・運動・食事）"],[2,"家族時間の不可侵（朝晩の子と時間）"],
-  [3,"やらないことを決める"],[4,"アウトプット前提で学ぶ"],
-  [5,"AIを相談相手にする"],[9,"夫婦コミュニケーション（週1対話）"],
-  [10,"子どもの成長を記録（月1）"]
-];
-const YEARS=[
-  ["FY2026 ・ 37→38 ◀ 現在","発信する","体重78kg / ネスペ秋 / 不労所得3万 / ★育児参加","now"],
-  ["FY2027 ・ 38→39","飛躍する","MBA学習 / AI・RPA / 貿易B級 / ★夫婦時間",""],
-  ["FY2028 ・ 39→40","知見を深める","TOEIC900 / 30名山 / ★国内家族旅行",""],
-  ["FY2029 ・ 40→41","先導する","FP1級 / 簿記1級 / 資産3,000万",""],
-  ["FY2030 ・ 41→42","チャレンジする","★初海外旅行 / 資産4,000万",""],
-  ["FY2031 ・ 42→43","突き抜ける","エベレスト / 税理士 / 50名山",""],
-  ["FY2032 ・ 43→44","継承する","★本を出版 / 資産5,000万",""],
-  ["FY2033-37","研ぎ澄ます→集大成","業界第一人者 / 百名山 / 資産9,000万",""],
-  ["FY2038 ・ 49→50 🎯","世界を知る","★家族で世界一周 / 資産1億 / 不労所得33万 / 百名山完登","goal"]
-];
-const TEAM=[
-  ["CHO","統括・習慣化","9柱のPDCA / 優先度整理","🧭","#e7edff"],
-  ["Body Coach","健康・体","体重 86.5→78kg","💪","#e3f9ee"],
-  ["Tech Pilot","AI・効率化","自動化件数 / 節約時間","🤖","#eef0ff"],
-  ["NW Sensei","NW技術","ネスペ秋 2026/10","📡","#e7edff"],
-  ["Procure GM","調達・貿易","貿易B級 2027/2","📦","#fff2e0"],
-  ["Capital Advisor","投資・副業","不労所得 33万/月へ","💰","#f0e9ff"],
-  ["Output Producer","発信・出版","書評 / 本出版(FY32)","✍️","#fff2e0"],
-  ["English Coach","英語","TOEIC900(FY28)","🌐","#e7edff"],
-  ["Adventure Crew","趣味・冒険","百名山 / ゴルフ80台","⛰️","#e3f9ee"],
-  ["Family Partner","家族","家族時間 10H/週","👨‍👩‍👧","#ffe6ef"]
-];
-const CHAT={
-  'CHO':['先週やると決めた「家族時間の不可侵」、達成度は？','5日できました。火曜だけ残業で崩れました。','今週の最重要は1つ ─ 火曜の予定を前倒し。やめること1つは「夜のSNS」。これでいい？'],
-  'Body Coach':['今週の体重は横ばい。ベスト要因は朝の散歩、ワーストは週末の外食。','来週は夕食の主食を1回減らす＋階段移動を徹底。78kgへ着実に。'],
-  'NW Sensei':['今日の範囲はOSPFのLSAタイプ。クイズ3問いきます。','Type1とType2の違いは？','正解。なぜそうなるかを次で解説します。'],
-  'Capital Advisor':['今月CFは+1.7万。13年計画（33万/月）との差分を確認しましょう。','改善ポイント3つ：①積立の自動化 ②高配当の再投資 ③固定費の見直し。'],
-  'Family Partner':['今週末の家族プランです。土曜午前は公園、日曜は沐浴＋写真。','月1の夫婦2人時間も確保を。両親に預ける段取りを組みますか？']
-};
-const REC_ICONS={'📸 写真':['📸','#ffe6ef'],'🎥 動画':['🎥','#f0e9ff'],'📝 日記':['📝','#e3f9ee'],'🍽️ 夫婦時間':['🍽️','#fff2e0']};
-const DEFAULT_RECS=[
-  {id:'d1',type:'📸 写真',title:'初めての笑顔',memo:'あやしたら笑った。動画も撮影。',date:'2026-06-25'},
-  {id:'d2',type:'🍽️ 夫婦時間',title:'夫婦で外食デート',memo:'両親に預けて2人時間を確保（原則9）',date:'2026-06-21'},
-  {id:'d3',type:'📸 写真',title:'沐浴デビュー',memo:'パパが担当。慣れてきた。',date:'2026-06-18'}
-];
-
-/* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
-function fmtDate(d){ const p=d.split('-'); return p.length===3?`${+p[1]}/${+p[2]}`:d; }
+function fmtDate(d){ const p=(d||'').split('-'); return p.length===3?`${+p[1]}/${+p[2]}`:d; }
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const uid=p=>(p||'x')+Date.now()+Math.floor(Math.random()*1e4);
 
-/* ---------- render: plan ---------- */
-$('#tlList').innerHTML = YEARS.map((y,i)=>
-  `<div class="tlitem ${y[3]}" data-i="${i}"><div class="yr">${y[0]}</div><div class="cn">${y[1]}</div><div class="gl">${y[2]}</div></div>`).join('');
-document.querySelectorAll('#tlList .tlitem').forEach(it=>it.onclick=()=>{
-  const y=YEARS[it.dataset.i];
-  push(y[1], `<div class="dhero" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff)"><div class="ab">${y[0]}</div><div class="rn">${y[1]}</div></div>`+
-    `<div class="card"><h3>主要目標</h3><div style="font-size:12.5px;color:var(--t1);line-height:1.8;">・ ${y[2].split(' / ').join('<br>・ ')}</div></div>`+
-    `<div class="card"><h3>担当チーム</h3><div style="font-size:11.5px;color:var(--t2);line-height:1.6;">CHOが四半期ごとに進捗を統括。各目標は対応する専門家に割当てられます。</div></div>`+
-    `<div class="card" style="background:var(--tint-blue);"><h3 style="color:#3b6ef5;">この年度の旗を立てる</h3><div style="font-size:11.5px;color:var(--t2);">4月初週にマンダラを更新し、KPIを3つ設定します。</div></div>`);
-});
-document.querySelectorAll('.miniseg div').forEach(s=>s.onclick=()=>{
-  document.querySelectorAll('.miniseg div').forEach(x=>x.classList.remove('on')); s.classList.add('on');
+/* ========== 設定デフォルト（汎用テンプレート） ========== */
+const PALETTE=['#3b6ef5','#19c37d','#ff9f0a','#7c4dff','#ff5d8f','#e2682f','#15a06a','#8e44ad'];
+const TINTS=['#e7edff','#e3f9ee','#eef0ff','#fff2e0','#f0e9ff','#ffe6ef'];
+const DEF={
+  profile:{name:'あなた', sub:'マイプラン', bio:'', babyLabel:'', babyDate:''},
+  focus:{big:'今日の最重要を決めよう', tags:'⚙ タップして編集'},
+  strategy:{title:'🎯 今月の作戦', body:'ここに今月の方針を書きましょう。\nこのカードをタップすると編集できます。'},
+  habits:[{id:'1',t:'睡眠を7時間とる'},{id:'2',t:'15分体を動かす'},{id:'3',t:'30分学習する'}],
+  years:[
+    {y:'1年目 ◀ 現在',c:'はじめる',g:'小さな習慣を固める / 方向を決める',f:'now'},
+    {y:'2年目',c:'続ける',g:'成果を形にする',f:''},
+    {y:'3年目 🎯',c:'達成する',g:'目標を実現する',f:'goal'}
+  ],
+  team:[
+    {r:'コーチ',a:'統括・習慣化',k:'週次の振り返り',e:'🧭',c:'#e7edff',d:'目標全体を統括し、毎週の振り返りと優先度整理を担う総監督'},
+    {r:'健康コーチ',a:'体・健康',k:'運動・睡眠・食事',e:'💪',c:'#e3f9ee',d:'食事・運動・睡眠を整える身体づくりの伴走者'},
+    {r:'学習メンター',a:'学び・スキル',k:'週5時間の学習',e:'📚',c:'#eef0ff',d:'学習計画づくりと継続を支援するメンター'},
+    {r:'マネー参謀',a:'資産・お金',k:'貯蓄率と投資計画',e:'💰',c:'#f0e9ff',d:'家計管理と長期の資産形成を支える参謀'}
+  ],
+  mandala:[
+    {e:'💪',n:'健康',th:'元気な体をつくる',c:'#19c37d',subs:['睡眠を整える','週3回の運動','食事の見直し'],o:'健康コーチ',v:0},
+    {e:'📚',n:'学び',th:'学び続ける',c:'#7c4dff',subs:['毎日30分の学習','本を月1冊','学んだことを発信'],o:'学習メンター',v:0},
+    {e:'💰',n:'お金',th:'安心できる家計',c:'#3b6ef5',subs:['毎月の貯蓄','積立投資','固定費の見直し'],o:'マネー参謀',v:0},
+    {e:'👨‍👩‍👧',n:'家族・関係',th:'大切な人を大切に',c:'#ff5d8f',subs:['家族との時間を確保','感謝を伝える','記念日を祝う'],o:'コーチ',v:0},
+    {e:'💼',n:'仕事',th:'価値を生み出す',c:'#e2682f',subs:['専門性を磨く','周囲に貢献する'],o:'コーチ',v:0},
+    {e:'⛰️',n:'趣味',th:'人生を楽しむ',c:'#ff9f0a',subs:['趣味の時間を確保','新しい挑戦を1つ'],o:'コーチ',v:0},
+    {e:'📣',n:'発信',th:'学びをシェアする',c:'#15a06a',subs:['週1回のアウトプット'],o:'学習メンター',v:0},
+    {e:'🧘',n:'心',th:'穏やかに暮らす',c:'#8e44ad',subs:['寝る前に振り返り','スマホ時間を減らす'],o:'コーチ',v:0}
+  ],
+  mconf:[
+    {k:'weight',n:'体重',u:'kg',c:'#19c37d'},{k:'study',n:'学習時間',u:'h',c:'#7c4dff'},
+    {k:'asset',n:'資産',u:'万円',c:'#3b6ef5'},{k:'passive',n:'不労所得',u:'万円/月',c:'#ff9f0a'}
+  ]
+};
+const conf=k=>store[k]!==undefined?store[k]:DEF[k];
+function setConf(k,v){ store[k]=v; save(store); }
+
+/* ========== 詳細パネル（スタック式） ========== */
+const D=$('#detail'), DB=$('#dbody'), DT=$('#dttl');
+let stack=[];
+function push(title,html,bind){ stack.push({title,html,bind}); renderTop(); }
+function renderTop(){ const s=stack[stack.length-1]; DT.textContent=s.title; DB.innerHTML=s.html; D.classList.add('open'); DB.scrollTop=0; if(s.bind)s.bind(); }
+function back(){ stack.pop(); if(stack.length) renderTop(); else D.classList.remove('open'); }
+function popN(n){ while(n-->0&&stack.length) stack.pop(); if(!stack.length) D.classList.remove('open'); }
+function closeDetail(){ stack=[]; D.classList.remove('open'); }
+$('#backBtn').onclick=back;
+function switchTab(p){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.p===p));
+  document.querySelectorAll('.pageview').forEach(v=>v.classList.remove('show'));
+  $('#p-'+p).classList.add('show'); closeDetail();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.p));
+
+/* ========== フォーム部品 ========== */
+function fld(id,label,val,ta,ph){
+  return `<div class="field"><label>${label}</label>`+
+    (ta?`<textarea id="${id}" placeholder="${esc(ph||'')}">${esc(val||'')}</textarea>`
+       :`<input id="${id}" value="${esc(val||'')}" placeholder="${esc(ph||'')}">`)+`</div>`;
+}
+function colorSel(id,cur){
+  return `<div class="field"><label>カラー</label><div class="typesel" id="${id}">`+
+    PALETTE.map(c=>`<span class="${c===cur?'on':''}" data-k="${c}" style="background:${c};border-color:${c};color:#fff;">●</span>`).join('')+`</div></div>`;
+}
+function bindSel(id,cur,cb){
+  document.querySelectorAll('#'+id+' span').forEach(s=>s.onclick=()=>{
+    document.querySelectorAll('#'+id+' span').forEach(x=>x.classList.remove('on'));
+    s.classList.add('on'); cb(s.dataset.k); });
+  return cur;
+}
+
+/* ========== ホーム ========== */
+function renderHome(){
+  const p=conf('profile');
+  $('#uname').textContent=p.name||'あなた';
+  $('#homesub').textContent=p.sub||'';
+  const f=conf('focus');
+  $('#focusBig').innerHTML=esc(f.big).replace(/\n/g,'<br>');
+  $('#focusMeta').innerHTML=(f.tags||'').split(',').map(x=>x.trim()).filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('');
+  const st=conf('strategy');
+  $('#stratTitle').textContent=st.title||'今月の作戦';
+  $('#stratBody').textContent=st.body||'';
+  renderPillars();
+}
+function renderPillars(){
+  const ms=conf('mandala');
+  $('#pillarList').innerHTML = ms.length? ms.map(pl=>
+    `<div class="pbrow"><span class="n">${esc(pl.n)}</span><div class="track"><div class="fill" style="width:${pl.v||0}%;background:${pl.c}"></div></div><span class="v">${pl.v||0}</span></div>`).join('')
+    : '<div class="empty">設定 ⚙ からマンダラの柱を追加できます</div>';
+}
+$('#focusCard').onclick=()=>editFocus();
+$('#stratCard').onclick=()=>editStrategy();
+$('#goHabit').onclick=()=>switchTab('habit');
+$('#goDiary').onclick=()=>switchTab('diary');
+
+/* ========== プラン（年表＋マンダラ） ========== */
+function renderPlan(){
+  const ys=conf('years');
+  $('#tlList').innerHTML = ys.length? ys.map((y,i)=>
+    `<div class="tlitem ${y.f||''}" data-i="${i}"><div class="yr">${esc(y.y)}</div><div class="cn">${esc(y.c)}</div><div class="gl">${esc(y.g)}</div></div>`).join('')
+    : '<div class="empty">設定 ⚙ から年表を追加できます</div>';
+  document.querySelectorAll('#tlList .tlitem').forEach(it=>it.onclick=()=>openYear(+it.dataset.i));
+}
+function openYear(i){
+  const y=conf('years')[i];
+  push(y.c||y.y,
+    `<div class="dhero" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff)"><div class="ab">${esc(y.y)}</div><div class="rn">${esc(y.c)}</div></div>`+
+    `<div class="card"><h3>主要目標</h3><div style="font-size:12.5px;color:var(--t1);line-height:1.8;">・ ${(y.g||'').split(' / ').map(esc).join('<br>・ ')}</div></div>`+
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="yEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ この年を編集</h3></div>`,
+    ()=>{ $('#yEdit').onclick=()=>yearForm(i); });
+}
+document.querySelectorAll('.miniseg[id="planSeg"] div, #planSeg div').forEach(()=>{});
+document.querySelectorAll('#p-plan .miniseg div').forEach(s=>s.onclick=()=>{
+  document.querySelectorAll('#p-plan .miniseg div').forEach(x=>x.classList.remove('on')); s.classList.add('on');
   const tl=s.dataset.seg==='tl'; $('#seg-tl').style.display=tl?'block':'none'; $('#seg-md').style.display=tl?'none':'block';
 });
 
-/* ---------- render: mandala (drill-down) ---------- */
-// each pillar: [emoji, name, theme, color, [8 sub-goals], owner]
-const MANDALA=[
-  ["📣","発信者","フォロワー1万人・本出版","#ff9f0a",
-    ["毎日日記を書く","書評 1冊/月","ブログ 隔月更新","X(SNS)で発信習慣","フォロワー1万人","学びを社内資料化","本を出版(FY2032)","SNS要約3パターン化"],"Output Producer"],
-  ["👨‍👩‍👧","家族・関係","全力で家族を愛する","#ff5d8f",
-    ["朝晩 子どもとの時間","週末 家族10H/週","夫婦 週1対話","月1 夫婦2人時間","月1 成長記録を残す","産後ケア最優先","子連れ低山ハイク(FY28)","家族で世界一周(FY38)"],"Family Partner"],
-  ["🌍","世界貢献","世界を知る・業界リーダー","#19c37d",
-    ["業界の第一人者になる","TOEIC900で世界へ","海外旅行で視野拡大","知見を社外へ還元","百名湯・百名山制覇","グローバル人脈形成","世界一周の実現","次世代へ継承"],"English Coach"],
-  ["🏢","組織力","会社利益貢献・最強の組織","#3b6ef5",
-    ["会社の利益に貢献","最強の組織をつくる","AIで業務効率化","調達PoCを実装","NWの専門性を磨く","リーダーシップ発揮","後進を育成する","火・木の出社で連携"],"Tech Pilot"],
-  ["💪","体力・健康","適正体重・細マッチョ","#19c37d",
-    ["体重78kg(FY26末)","最終 68.9kg・細マッチョ","健康診断オールA","睡眠を確保する","週4日 運動","食事を管理する","朝の散歩習慣","Body Coach週次レビュー"],"Body Coach"],
-  ["📚","知の探究","リスキリング 週5H","#7c4dff",
-    ["ネスペ秋 2026/10合格","貿易実務B級 2027/2","TOEIC900 (FY28)","FP1級・簿記1級(FY29)","税理士 (FY31)","MBA系の学習","週5時間の学習","アウトプット前提で学ぶ"],"NW Sensei"],
-  ["⛰️","趣味・冒険","百名山・ゴルフ80台","#ff9f0a",
-    ["百名山を完登","ゴルフ 80台","30名山(FY28)→50名山","エベレストへ(FY31)","国内全国制覇","百名湯めぐり","世界一周の旅","Adventure Crew月次計画"],"Adventure Crew"],
-  ["💰","資産・お金","資産1億円・不労所得33万/月","#7c4dff",
-    ["資産 1億円(FY38)","不労所得 33万/月","投資元本 800万円","月次貯蓄率 25%","NISAを活用","長期積立(ハイリスク禁)","月次CFレビュー","Capital Advisor相談"],"Capital Advisor"]
-];
-// grid layout: 8 pillars around center "最高の自分"
-const MAND_ORDER=[0,1,2,3,-1,4,5,6,7]; // -1 = center
+const MAND_ORDER=[0,1,2,3,-1,4,5,6,7];
 function renderMandala(){
+  const ms=conf('mandala');
   $('#mandGrid').innerHTML = MAND_ORDER.map(idx=>{
     if(idx===-1) return `<div class="mcell center"><div class="e">⭐</div>最高の自分</div>`;
-    const p=MANDALA[idx], fam = idx===1?' fam':'';
-    return `<div class="mcell${fam}" data-m="${idx}"><div class="e">${p[0]}</div>${p[1]}</div>`;
+    const p=ms[idx];
+    if(!p) return `<div class="mcell" style="opacity:.35;">＋</div>`;
+    return `<div class="mcell" data-m="${idx}"><div class="e">${p.e}</div>${esc(p.n)}</div>`;
   }).join('');
   document.querySelectorAll('#mandGrid .mcell[data-m]').forEach(c=>c.onclick=()=>openMandala(+c.dataset.m));
 }
 function openMandala(i){
-  const p=MANDALA[i];
-  const sub=p[4];
-  // 3x3 sub-mandala: center = pillar, 8 around = sub-goals
-  const order=[0,1,2,3,-1,4,5,6,7];
-  const grid = order.map(o=>{
-    if(o===-1) return `<div class="mcell center" style="background:linear-gradient(135deg,${p[3]},#7c4dff)"><div class="e">${p[0]}</div>${p[1]}</div>`;
-    return `<div class="mcell" style="font-size:9px;">${sub[o]}</div>`;
+  const p=conf('mandala')[i]; const sub=p.subs||[];
+  const grid=MAND_ORDER.map(o=>{
+    if(o===-1) return `<div class="mcell center" style="background:linear-gradient(135deg,${p.c},#7c4dff)"><div class="e">${p.e}</div>${esc(p.n)}</div>`;
+    return `<div class="mcell" style="font-size:9px;">${esc(sub[o]||'')}</div>`;
   }).join('');
-  push(p[1],
-    `<div class="dhero" style="background:linear-gradient(135deg,${p[3]},#7c4dff)"><div class="av">${p[0]}</div><div class="rn">${p[1]}</div><div class="ab">${p[2]}</div></div>`+
-    `<div class="card"><h3>具体目標（マンダラ8マス）</h3><div class="mand">${grid}</div></div>`+
+  push(p.n,
+    `<div class="dhero" style="background:linear-gradient(135deg,${p.c},#7c4dff)"><div class="av">${p.e}</div><div class="rn">${esc(p.n)}</div><div class="ab">${esc(p.th)}</div></div>`+
+    `<div class="card"><h3>具体目標（マンダラ）</h3><div class="mand">${grid}</div></div>`+
     `<div class="card"><h3>やることリスト</h3>`+
-      sub.map((s,n)=>`<div class="hrow" style="cursor:default"><span class="hnum" style="background:${p[3]}">${n+1}</span><div class="t">${s}</div></div>`).join('')+
-    `</div>`+
-    `<div class="card" style="background:var(--tint-blue);"><h3 style="color:#3b6ef5;">担当：${p[5]}</h3><div style="font-size:11.5px;color:var(--t2);line-height:1.6;">この柱の進捗は ${p[5]} がサポート。チームタブから相談できます。</div></div>`);
+      (sub.length?sub.map((s,n)=>`<div class="hrow" style="cursor:default"><span class="hnum" style="background:${p.c}">${n+1}</span><div class="t">${esc(s)}</div></div>`).join(''):'<div class="empty">まだ目標がありません</div>')+`</div>`+
+    (p.o?`<div class="card" style="background:var(--tint-blue);"><h3 style="color:#3b6ef5;">担当：${esc(p.o)}</h3><div style="font-size:11.5px;color:var(--t2);">チームタブから相談できます。</div></div>`:'')+
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="mEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ この柱を編集</h3></div>`,
+    ()=>{ $('#mEdit').onclick=()=>pillarForm(i); });
 }
-renderMandala();
 
-/* ---------- render: team ---------- */
-$('#teamGrid').innerHTML = TEAM.map((m,i)=>
-  `<div class="tcard" data-i="${i}"><div class="av" style="background:${m[4]}">${m[3]}</div><div class="rn">${m[0]}</div><div class="ab">${m[1]}</div><div class="kpi">${m[2]}</div></div>`).join('');
-document.querySelectorAll('#teamGrid .tcard').forEach(c=>c.onclick=()=>openMember(TEAM[c.dataset.i]));
-const ROLEDESC={
-  'CHO':'9つの柱を統合し、月次PDCAを回す総監督。優先度の整理と振り返りを担う',
-  'Body Coach':'適正体重・健康診断オールA・細マッチョ完成を目指す身体改革コーチ',
-  'Tech Pilot':'Copilotエージェント・Power Automate・各種AIで業務を自動化する伴走者',
-  'NW Sensei':'ネットワークスペシャリスト合格と通信技術深化を支援する師範',
-  'Procure GM':'貿易実務検定B級合格と調達管理システム構築を伴走する参謀',
-  'Capital Advisor':'不労所得33万円/月・資産1億円を13年でつくる長期計画を運用する参謀',
-  'Output Producer':'ブログ・SNSで発信を続け、FY2032の本出版に繋げるプロデューサー',
-  'English Coach':'TOEIC900点台・ビジネス英会話実用レベルへ伴走するコーチ',
-  'Adventure Crew':'百名山・ゴルフ80台・百名湯への計画を立てる旅の伴走者',
-  'Family Partner':'全力で家族を愛し、関わる人を幸せにする時間を死守するためのパートナー'
-};
+/* ========== チーム ========== */
+function renderTeam(){
+  const tm=conf('team');
+  $('#teamGrid').innerHTML = tm.length? tm.map((m,i)=>
+    `<div class="tcard" data-i="${i}"><div class="av" style="background:${m.c}">${m.e}</div><div class="rn">${esc(m.r)}</div><div class="ab">${esc(m.a)}</div><div class="kpi">${esc(m.k)}</div></div>`).join('')
+    : '<div class="empty" style="grid-column:1/-1;">設定 ⚙ からメンバーを追加できます</div>';
+  document.querySelectorAll('#teamGrid .tcard').forEach(c=>c.onclick=()=>openMember(+c.dataset.i));
+}
 function buildConsultPrompt(m){
-  const desc=ROLEDESC[m[0]]||m[1];
-  const done=habitsDone(), tot=HABITS.length;
+  const p=conf('profile'); const hb=conf('habits');
+  const done=habitsDone(), tot=hb.length;
   let met='';
-  Object.keys(METRICS).forEach(k=>{ const a=getMetric(k).slice().sort((x,y)=>x.d.localeCompare(y.d)); const l=a[a.length-1]; if(l) met+=`- ${METRICS[k][0]}：${l.v}${METRICS[k][1]}（${l.d}時点）\n`; });
+  conf('mconf').forEach(cfg=>{ const a=getMetric(cfg.k).slice().sort((x,y)=>x.d.localeCompare(y.d)); const l=a[a.length-1]; if(l) met+=`- ${cfg.n}：${l.v}${cfg.u}（${l.d}時点）\n`; });
   const dl=getDiary().slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
   const di=dl.map(e=>`  - ${e.date}: ${(e.text||'').replace(/\n/g,' ').slice(0,80)}`).join('\n');
   return `# ロール
-あなたは Mazin 専属の「${m[0]}」（${desc}）です。担当KPI：${m[2]}。
+あなたは ${p.name||'ユーザー'} 専属の「${m.r}」（${m.d||m.a}）です。担当KPI：${m.k}。
 専門家として、以下のコンテキストを踏まえて具体的に助言してください。
 
-# Mazinの基本情報
-37歳・通信業界（NW・調達・AI業務効率化）・家族あり（第一子 2026/5/18誕生）。
-価値観は「関わる人を幸せに」。FY2026のコンセプトは「発信する」。
-13年プランの最終目標は FY2038「世界を知る」（資産1億・百名山完登・家族で世界一周）。
+# 基本情報
+${p.bio||'（プロフィール未設定）'}
 
 # 現在の状況（アプリの実データ・${today()}時点）
 - 行動原則チェック：今日 ${done}/${tot}・連続${habitStreak()}日・直近7日達成率 ${avgRate(7)}%
-${met?met:'- 数値記録：まだなし\n'}${di?`- 直近の日記：\n${di}\n`:''}
+${met||'- 数値記録：まだなし\n'}${di?`- 直近の日記：\n${di}\n`:''}
 # 応答ルール
 - 要点は3つまで。必ず「次の一歩」を具体的に示す
-- 中身のない励ましは不要。「家族時間の不可侵」を前提にする
+- 中身のない励ましは不要
 
 相談内容：`;
 }
-function openMember(m){
-  const lines = CHAT[m[0]] || [`こんにちは。${m[0]}です。今日は何を相談しますか？`,`KPIに沿って、アクションを3つに絞って提案します。`];
-  const chat = lines.map((t,i)=>`<div class="bubble ${i%2?'me':'ai'}">${t}</div>`).join('');
-  push(m[0],
-    `<div class="dhero" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff)"><div class="av">${m[3]}</div><div class="rn">${m[0]}</div><div class="ab">${m[1]}</div></div>`+
+function openMember(i){
+  const m=conf('team')[i];
+  const lines=[`こんにちは、${m.r}です。${m.a}を担当しています。`,`今日は何を相談しますか？`,`上のボタンでプロンプトを作れば、実データ込みでAIに相談できます。`];
+  const chat=lines.map((t,idx)=>`<div class="bubble ${idx===1?'me':'ai'}">${esc(t)}</div>`).join('');
+  push(m.r,
+    `<div class="dhero" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff)"><div class="av">${m.e}</div><div class="rn">${esc(m.r)}</div><div class="ab">${esc(m.a)}</div></div>`+
     `<div class="consultbtn"><button class="savebtn" id="cpCopy" style="background:#19c37d;">📋 相談プロンプトをコピー</button><button class="savebtn" id="cpClaude" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff);">🤖 Claudeで相談</button></div>`+
     `<div style="font-size:10px;color:var(--sub);margin:0 2px 12px;line-height:1.5;">習慣・数値・日記の実データ入りプロンプトを自動生成。コピーしてChatGPT/Claudeに貼るか、右のボタンで直接開けます。</div>`+
-    `<div style="font-size:10.5px;color:var(--sub);margin:6px 2px 6px;">▼ サンプル会話（イメージ）</div>`+
     `<div id="chatLog">${chat}</div>`+
-    `<div class="inputbar"><input id="chatInp" placeholder="${m[0]}にメッセージ…"><button class="snd" id="chatSnd">↑</button></div>`);
-  const send=()=>{ const v=$('#chatInp').value.trim(); if(!v)return;
-    $('#chatLog').insertAdjacentHTML('beforeend',`<div class="bubble me">${v}</div>`);
-    $('#chatInp').value='';
-    setTimeout(()=>{ $('#chatLog').insertAdjacentHTML('beforeend',`<div class="bubble ai">（${m[0]}は実装段階でAI接続）受け取りました。KPIに沿って3つに絞って返します。</div>`);
-      $('#dbody').scrollTop=$('#dbody').scrollHeight; },500);
-    $('#dbody').scrollTop=$('#dbody').scrollHeight; };
-  $('#chatSnd').onclick=send;
-  $('#chatInp').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
-  $('#cpCopy').onclick=async()=>{ const md=buildConsultPrompt(m);
-    try{ await navigator.clipboard.writeText(md); toast('コピーしました。AIに貼ってね 🤖'); }
-    catch(e){ const t=document.createElement('textarea'); t.value=md; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('コピーしました'); } };
-  $('#cpClaude').onclick=()=>{ window.open('https://claude.ai/new?q='+encodeURIComponent(buildConsultPrompt(m)),'_blank'); };
+    `<div class="card addbtn" style="background:var(--tint-blue);margin-top:12px;" id="tEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ このメンバーを編集</h3></div>`,
+    ()=>{
+      $('#cpCopy').onclick=async()=>{ const md=buildConsultPrompt(m);
+        try{ await navigator.clipboard.writeText(md); toast('コピーしました。AIに貼ってね 🤖'); }
+        catch(e){ const t=document.createElement('textarea'); t.value=md; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('コピーしました'); } };
+      $('#cpClaude').onclick=()=>window.open('https://claude.ai/new?q='+encodeURIComponent(buildConsultPrompt(m)),'_blank');
+      $('#tEdit').onclick=()=>teamForm(i);
+    });
 }
 
-/* ---------- render: habits ---------- */
+/* ========== 習慣（行動原則） ========== */
 function habitKey(){ return 'h_'+today(); }
 function renderHabits(){
-  const done = store[habitKey()] || {};
-  $('#habitDate').textContent = new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'})+'・10原則のチェック';
-  $('#habitList').innerHTML = HABITS.map(h=>{
-    const on = done[h[0]];
-    return `<div class="hrow ${on?'done':''}" data-h="${h[0]}"><span class="hnum">${h[0]}</span><div class="t">${h[1]}</div><div class="box ${on?'on':''}"></div></div>`;
-  }).join('');
-  document.querySelectorAll('#habitList .hrow').forEach(r=>r.onclick=()=>{
+  const hb=conf('habits'); const done=store[habitKey()]||{};
+  $('#habitDate').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'})+`・${hb.length}原則のチェック`;
+  $('#habitList').innerHTML = hb.length? hb.map((h,i)=>{
+    const on=done[h.id];
+    return `<div class="hrow ${on?'done':''}" data-h="${h.id}"><span class="hnum">${i+1}</span><div class="t">${esc(h.t)}</div><div class="box ${on?'on':''}"></div></div>`;
+  }).join('') : '<div class="empty">設定 ⚙ から行動原則を追加できます</div>';
+  document.querySelectorAll('#habitList .hrow[data-h]').forEach(r=>r.onclick=()=>{
     const k=habitKey(); store[k]=store[k]||{}; const id=r.dataset.h;
     store[k][id]=!store[k][id]; if(!store[k][id]) delete store[k][id];
-    save(store); renderHabits(); renderHabitStats(); updateHome();
+    save(store); renderHabits(); updateHome();
   });
   renderHabitStats();
 }
 function habitsDone(){ const d=store[habitKey()]||{}; return Object.keys(d).length; }
 
-/* ---------- render: family ---------- */
-function getRecs(){ return store.recs || DEFAULT_RECS.slice(); }
+/* ========== 家族・記録 ========== */
+function renderBaby(){
+  const p=conf('profile'); const c=$('#babyChip');
+  if(p.babyDate){
+    c.style.display='flex';
+    const days=Math.floor((Date.now()-new Date(p.babyDate+'T00:00:00'))/86400000);
+    $('#babyAge').textContent=(p.babyLabel||'記念日')+(days>=0?`・${days}日目`:`・あと${-days}日`);
+    $('#babyMeta').textContent=p.babyDate+' 〜 🌱';
+  } else c.style.display='none';
+}
+const REC_ICONS={'📸 写真':['📸','#ffe6ef'],'🎥 動画':['🎥','#f0e9ff'],'📝 日記':['📝','#e3f9ee'],'🍽️ おでかけ・食事':['🍽️','#fff2e0']};
+function getRecs(){ return store.recs||[]; }
 function renderRecs(){
   const recs=getRecs();
   if(!recs.length){ $('#recList').innerHTML='<div class="empty">まだ記録がありません</div>'; return; }
   $('#recList').innerHTML = recs.map(r=>{
     const ic=REC_ICONS[r.type]||['📝','#eee'];
-    return `<div class="frec" data-id="${r.id}"><div class="ic" style="background:${ic[1]}">${ic[0]}</div><div><div class="ti">${r.title||'(無題)'}</div><div class="ds">${r.memo||''}</div><div class="dt">${fmtDate(r.date)} ・ ${r.type}</div></div></div>`;
+    return `<div class="frec" data-id="${r.id}"><div class="ic" style="background:${ic[1]}">${ic[0]}</div><div><div class="ti">${esc(r.title||'(無題)')}</div><div class="ds">${esc(r.memo||'')}</div><div class="dt">${fmtDate(r.date)} ・ ${r.type}</div></div></div>`;
   }).join('');
   document.querySelectorAll('#recList .frec').forEach(el=>el.onclick=()=>openRec(el.dataset.id));
 }
 function openRec(id){
   const r=getRecs().find(x=>x.id===id); if(!r)return; const ic=REC_ICONS[r.type]||['📝','#eee'];
   push(r.title,
-    `<div class="dhero" style="background:linear-gradient(135deg,#ff5d8f,#ff9f0a)"><div class="av">${ic[0]}</div><div class="rn">${r.title}</div><div class="ab">${fmtDate(r.date)} ・ ${r.type}</div></div>`+
-    `<div class="card"><div style="font-size:12.5px;color:var(--t1);line-height:1.7;">${r.memo||'（メモなし）'}</div></div>`+
-    (DEFAULT_RECS.find(d=>d.id===id)?'':`<div class="delbtn" id="delRec">この記録を削除</div>`));
-  const del=$('#delRec'); if(del) del.onclick=()=>{ store.recs=getRecs().filter(x=>x.id!==id); save(store); renderRecs(); closeDetail(); toast('削除しました'); };
+    `<div class="dhero" style="background:linear-gradient(135deg,#ff5d8f,#ff9f0a)"><div class="av">${ic[0]}</div><div class="rn">${esc(r.title)}</div><div class="ab">${fmtDate(r.date)} ・ ${r.type}</div></div>`+
+    `<div class="card"><div style="font-size:12.5px;color:var(--t1);line-height:1.7;">${esc(r.memo||'（メモなし）')}</div></div>`+
+    `<div class="delbtn" id="delRec">この記録を削除</div>`,
+    ()=>{ $('#delRec').onclick=()=>{ store.recs=getRecs().filter(x=>x.id!==id); save(store); renderRecs(); closeDetail(); toast('削除しました'); }; });
 }
 $('#addRecBtn').onclick=()=>{
   let sel='📸 写真';
   push('記録を追加',
     `<div class="field"><label>カテゴリ</label><div class="typesel" id="tsel">`+
     Object.keys(REC_ICONS).map(k=>`<span class="${k===sel?'on':''}" data-k="${k}">${k}</span>`).join('')+`</div></div>`+
-    `<div class="field"><label>タイトル</label><input id="rTitle" placeholder="例）初めての寝返り"></div>`+
-    `<div class="field"><label>メモ</label><textarea id="rMemo" placeholder="この瞬間を残す…"></textarea></div>`+
+    fld('rTitle','タイトル','',false,'例）はじめての◯◯')+
+    fld('rMemo','メモ','',true,'この瞬間を残す…')+
     `<div class="field"><label>日付</label><input id="rDate" type="date" value="${today()}"></div>`+
-    `<button class="savebtn" id="rSave">保存する</button>`);
-  document.querySelectorAll('#tsel span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#tsel span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); sel=s.dataset.k; });
-  $('#rSave').onclick=()=>{
-    const rec={id:'u'+Date.now(), type:sel, title:$('#rTitle').value.trim()||'(無題)', memo:$('#rMemo').value.trim(), date:$('#rDate').value||today()};
-    const recs=getRecs(); recs.unshift(rec); recs.sort((a,b)=>b.date.localeCompare(a.date));
-    store.recs=recs; save(store); renderRecs(); closeDetail(); toast('記録を保存しました ❤️');
-  };
+    `<button class="savebtn" id="rSave">保存する</button>`,
+    ()=>{
+      document.querySelectorAll('#tsel span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#tsel span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); sel=s.dataset.k; });
+      $('#rSave').onclick=()=>{
+        const rec={id:uid('r'), type:sel, title:$('#rTitle').value.trim()||'(無題)', memo:$('#rMemo').value.trim(), date:$('#rDate').value||today()};
+        const recs=getRecs(); recs.unshift(rec); recs.sort((a,b)=>b.date.localeCompare(a.date));
+        store.recs=recs; save(store); renderRecs(); closeDetail(); toast('記録を保存しました ❤️');
+      };
+    });
 };
 
-/* ---------- mission statement ---------- */
+/* ========== 理念（ミッションステートメント） ========== */
 const DEFAULT_MISSION=[
-  {t:"人の良い部分のみを見る", n:"人の良いところを見れば自分のどこがいいか、悪いかが分かる。"},
-  {t:"相手が何を考えているか分かるように思考する＝話す時、相手の気持ちが分かるように努力する。", n:""},
-  {t:"明日は「今日は全力でやりきったな～」、って思えるような一日にする。", n:"これを心がければ、一日単位で見ればかならず満足する一日になるはず。ただ、次の日以降に影響が出ないように注意する。"},
-  {t:"バイト等止むを得ない場合、10時以降の飲食は禁止する。", n:"健康管理のため。やむを得ない場合の整理はまだ必要だと思う。"},
-  {t:"コーヒーについて、朝の一杯、そして大学での2杯、夜やむを得ない場合の一杯以外の飲みを禁止する。", n:"健康管理のため。薄めで二杯ぐらいが理想らしいです。"},
-  {t:"「今はめんどくさいから後でやろう」と思ったことは必ずすぐに実行する", n:"後になってそれが解消されることは少ない。"},
-  {t:"今日あったことを、人に寝る前に話すこと前提で物事を考える。", n:"それにより、次につながるような一日を過ごすことが出来るようになる。"},
-  {t:"少しでも気になることがあったら、きちんと調べるようにする。そして、人に話すこと前提できちんと覚える。知識は物にしないと意味がない。", n:""},
-  {t:"分からないことは分からないと言い、なんとなく分かることは、その具体例等を出して確認をとる。分からないまま終わらせるのは絶対にしてはいけない。", n:""},
-  {t:"ある決めた作業があるなら、その作業中は他事をしないようにする。その代わりに、作業終了後にいろいろな雑務をやるようにする。（pop upで気になることも、作業終了後にみる）", n:"そのためには、やる作業量を少なく定める必要があると思われる。"},
-  {t:"何か作業するときは、「何をやるか、どのように行うか、どれぐらいの時間で行うか、なぜ行うか」等（5W1H）を考えてから実行する。", n:""},
-  {t:"予定は必ず定めよ。ただし、予定通りに動けなかったとしてもくよくよするな。失敗を活かして、新たなことにチャレンジできるとよし。", n:"例えば、寝坊した際に掃除をしたのはよかった。"},
-  {t:"話すときは、相手の目を見てゆっくりと話しかける。自分は常に早口で話しがちである。", n:""},
-  {t:"鉄則：夜遊びは土曜日のみ（例外を除く）、日曜日は次の日に影響が出ないように8時には帰宅し始める。", n:"例外＝好きな人が存在する。例外を行った場合は、土曜には夜遊びしない。土曜に夜遊びした場合、必ず日曜日は休息に徹すること。"},
-  {t:"自分が人の話を聞いてむかつくのは、自分のしたいことを相手がしたからである。そう思ったのなら、それを自分も行うべき。", n:""}
+  {t:'ここに「自分との約束」を書く', n:'＋ボタンで追加、タップで編集・削除ができます。'},
+  {t:'例）迷ったら、大切な人が喜ぶ方を選ぶ', n:''}
 ];
 function getMission(){
   if(!store.mission){ store.mission = DEFAULT_MISSION.map((m,i)=>({id:'m'+i, t:m.t, n:m.n})); save(store); }
@@ -618,34 +625,37 @@ function renderMission(){
     `<div class="hrow" data-id="${m.id}"><span class="hnum">${i+1}</span><div class="t">${esc(m.t)}</div><span style="color:#c3c8d2;font-size:15px;">›</span></div>`).join('');
   document.querySelectorAll('#msList .hrow').forEach(r=>r.onclick=()=>openMission(r.dataset.id));
 }
-function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function openMission(id){
   const ms=getMission(); const idx=ms.findIndex(x=>x.id===id); if(idx<0)return; const m=ms[idx];
   push(`理念 ${idx+1}`,
     `<div class="dhero" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff)"><div class="ab">ミッションステート ${idx+1}</div><div class="rn" style="font-size:16px;line-height:1.45;">${esc(m.t)}</div></div>`+
     (m.n?`<div class="card"><h3>補足・なぜ</h3><div style="font-size:12.5px;color:var(--t1);line-height:1.7;">${esc(m.n)}</div></div>`:'')+
     `<div class="card addbtn" style="background:var(--tint-blue);" id="editMs"><h3 style="color:#3b6ef5;margin:0;">✏️ 編集する</h3></div>`+
-    `<div class="delbtn" id="delMs">この項目を削除</div>`);
-  $('#editMs').onclick=()=>missionForm(id);
-  $('#delMs').onclick=()=>{ store.mission=getMission().filter(x=>x.id!==id); save(store); renderMission(); closeDetail(); toast('削除しました'); };
+    `<div class="delbtn" id="delMs">この項目を削除</div>`,
+    ()=>{
+      $('#editMs').onclick=()=>missionForm(id);
+      $('#delMs').onclick=()=>{ store.mission=getMission().filter(x=>x.id!==id); save(store); renderMission(); closeDetail(); toast('削除しました'); };
+    });
 }
 function missionForm(id){
   const ms=getMission(); const m=id?ms.find(x=>x.id===id):{t:'',n:''}; const isNew=!id;
   push(isNew?'項目を追加':'項目を編集',
-    `<div class="field"><label>原則（自分との約束）</label><textarea id="msT" placeholder="例）人の良い部分のみを見る">${esc(m.t)}</textarea></div>`+
-    `<div class="field"><label>補足・なぜ（任意）</label><textarea id="msN" placeholder="この原則を持つ理由・メモ">${esc(m.n)}</textarea></div>`+
-    `<button class="savebtn" id="msSave">保存する</button>`);
-  $('#msSave').onclick=()=>{
-    const t=$('#msT').value.trim(); if(!t){ toast('原則を入力してください'); return; }
-    const n=$('#msN').value.trim();
-    if(isNew){ const arr=getMission(); arr.push({id:'m'+Date.now(), t, n}); store.mission=arr; }
-    else { m.t=t; m.n=n; }
-    save(store); renderMission(); closeDetail(); toast(isNew?'追加しました ✨':'更新しました ✏️');
-  };
+    fld('msT','原則（自分との約束）',m.t,true,'例）人の良い部分のみを見る')+
+    fld('msN','補足・なぜ（任意）',m.n,true,'この原則を持つ理由・メモ')+
+    `<button class="savebtn" id="msSave">保存する</button>`,
+    ()=>{
+      $('#msSave').onclick=()=>{
+        const t=$('#msT').value.trim(); if(!t){ toast('原則を入力してください'); return; }
+        const n=$('#msN').value.trim();
+        if(isNew){ const arr=getMission(); arr.push({id:uid('m'), t, n}); store.mission=arr; }
+        else { m.t=t; m.n=n; }
+        save(store); renderMission(); closeDetail(); toast(isNew?'追加しました ✨':'更新しました ✏️');
+      };
+    });
 }
 $('#addMsBtn').onclick=()=>missionForm(null);
 
-/* ---------- diary ---------- */
+/* ========== 日記 ========== */
 const WD=['日','月','火','水','木','金','土'];
 function wd(dateStr){ const d=new Date(dateStr+'T00:00:00'); return isNaN(d)?'':WD[d.getDay()]; }
 function getDiary(){ return store.diary || []; }
@@ -665,9 +675,11 @@ function openDiary(id){
     `<div class="dhero" style="background:linear-gradient(135deg,#19c37d,#3b6ef5)"><div class="av">📔</div><div class="rn">${e.date}（${wd(e.date)}）の日記</div></div>`+
     `<div class="card"><div style="font-size:12.5px;color:var(--t4);line-height:1.8;white-space:pre-wrap;">${esc(e.text)}</div></div>`+
     `<div class="card addbtn" style="background:var(--tint-blue);" id="editDi"><h3 style="color:#3b6ef5;margin:0;">✏️ 編集する</h3></div>`+
-    `<div class="delbtn" id="delDi">この日記を削除</div>`);
-  $('#editDi').onclick=()=>{ $('#dDate').value=e.date; $('#dText').value=e.text; closeDetail(); switchTab('diary'); $('#dText').focus(); toast('上の欄で編集 → 保存で上書き'); };
-  $('#delDi').onclick=()=>{ saveDiary(getDiary().filter(x=>x.id!==id)); renderDiary(); closeDetail(); toast('削除しました'); };
+    `<div class="delbtn" id="delDi">この日記を削除</div>`,
+    ()=>{
+      $('#editDi').onclick=()=>{ $('#dDate').value=e.date; $('#dText').value=e.text; closeDetail(); switchTab('diary'); $('#dText').focus(); toast('上の欄で編集 → 保存で上書き'); };
+      $('#delDi').onclick=()=>{ saveDiary(getDiary().filter(x=>x.id!==id)); renderDiary(); closeDetail(); toast('削除しました'); };
+    });
 }
 function diaryMarkdown(){
   const list=getDiary().slice().sort((a,b)=>a.date.localeCompare(b.date));
@@ -677,8 +689,8 @@ $('#dSave').onclick=()=>{
   const date=$('#dDate').value||today(); const text=$('#dText').value.trim();
   if(!text){ toast('内容を入力してください'); return; }
   const arr=getDiary(); const ex=arr.find(x=>x.date===date);
-  if(ex){ ex.text=text; } else { arr.push({id:'di'+Date.now(), date, text}); }
-  saveDiary(arr); renderDiary(); $('#dText').value=''; toast(ex?'上書き保存しました ✏️':'保存しました 📔');
+  if(ex){ ex.text=text; } else { arr.push({id:uid('di'), date, text}); }
+  saveDiary(arr); renderDiary(); $('#dText').value=''; toast(ex?'上書き保存しました ✏️':'保存しました 📔'); updateHome();
 };
 $('#dCopy').onclick=async()=>{
   const md=diaryMarkdown(); if(!md){ toast('日記がありません'); return; }
@@ -692,20 +704,21 @@ $('#dDl').onclick=()=>{
   toast('ダウンロードしました');
 };
 
-/* ---------- stats (real data) ---------- */
+/* ========== 統計 ========== */
 function dateOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
 function habitDoneCount(d){ return Object.keys(store['h_'+d]||{}).length; }
 function diaryHas(d){ return (store.diary||[]).some(e=>e.date===d); }
 function habitStreak(){ let s=0,i=0; if(habitDoneCount(today())===0) i=1; for(;;i++){ if(habitDoneCount(dateOffset(-i))>0) s++; else break; } return s; }
-function avgRate(n){ if(!HABITS.length) return 0; let sum=0; for(let i=0;i<n;i++) sum+=habitDoneCount(dateOffset(-i))/HABITS.length; return Math.round(sum/n*100); }
+function avgRate(n){ const tot=conf('habits').length; if(!tot) return 0; let sum=0; for(let i=0;i<n;i++) sum+=Math.min(1,habitDoneCount(dateOffset(-i))/tot); return Math.round(sum/n*100); }
 function totalLoggedDays(){ return Object.keys(store).filter(k=>k.indexOf('h_')===0 && Object.keys(store[k]||{}).length>0).length; }
 function renderHabitStats(){
   if(!$('#hsStreak')) return;
   $('#hsStreak').textContent=habitStreak();
   $('#hsRate').textContent=avgRate(7)+'%';
   $('#hsTotal').textContent=totalLoggedDays();
+  const tot=conf('habits').length;
   let cells='';
-  for(let i=34;i>=0;i--){ const d=dateOffset(-i); const r=HABITS.length?habitDoneCount(d)/HABITS.length:0;
+  for(let i=34;i>=0;i--){ const d=dateOffset(-i); const r=tot?Math.min(1,habitDoneCount(d)/tot):0;
     const bg=r===0?(document.body.classList.contains('dark')?'#262b37':'#eef0f5'):r<0.34?'#cdeede':r<0.67?'#7ed9a8':'#19c37d';
     const mark=d===today()?'box-shadow:0 0 0 1.5px #3b6ef5;':'';
     cells+=`<div title="${d} ${Math.round(r*100)}%" style="aspect-ratio:1;border-radius:4px;background:${bg};${mark}"></div>`;
@@ -713,9 +726,8 @@ function renderHabitStats(){
   $('#heatmap').innerHTML=cells;
 }
 
-/* ---------- metrics + chart ---------- */
-const METRICS={ weight:['体重','kg','#19c37d'], study:['学習時間','h','#7c4dff'], asset:['資産','万円','#3b6ef5'], passive:['不労所得','万円/月','#ff9f0a'] };
-let mCur='weight';
+/* ========== 数値トレンド ========== */
+let mCur=null;
 function getMetric(k){ store.metrics=store.metrics||{}; return store.metrics[k]||[]; }
 function lineChart(data,color){
   if(!data.length) return '<div class="empty">まだデータがありません</div>';
@@ -727,53 +739,53 @@ function lineChart(data,color){
   const dots=data.map((d,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(d.v).toFixed(1)}" r="2.6" fill="${color}"/>`).join('');
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;">`+
     `<path d="${area}" fill="${color}22"/>`+
-    `<path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+
-    dots+
+    `<path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+dots+
     `<text x="2" y="13" font-size="9" fill="#9aa0ad">${mx}</text>`+
-    `<text x="2" y="${h-4}" font-size="9" fill="#9aa0ad">${mn}</text>`+
-  `</svg>`;
+    `<text x="2" y="${h-4}" font-size="9" fill="#9aa0ad">${mn}</text>`+`</svg>`;
+}
+function curMcfg(){ const mc=conf('mconf'); if(!mCur||!mc.find(x=>x.k===mCur)) mCur=mc.length?mc[0].k:null; return mc.find(x=>x.k===mCur); }
+function renderMSeg(){
+  const mc=conf('mconf');
+  if(!mc.length){ $('#mSeg').innerHTML=''; $('#mChart').innerHTML='<div class="empty">設定 ⚙ から数値項目を追加できます</div>'; $('#mLatest').textContent=''; return; }
+  curMcfg();
+  $('#mSeg').innerHTML=mc.map(c=>`<div class="${c.k===mCur?'on':''}" data-m="${c.k}">${esc(c.n)}</div>`).join('');
+  document.querySelectorAll('#mSeg div').forEach(s=>s.onclick=()=>{ mCur=s.dataset.m; renderMSeg(); });
+  renderMetric();
 }
 function renderMetric(){
-  if(!$('#mChart')) return; const cfg=METRICS[mCur];
+  const cfg=curMcfg(); if(!cfg||!$('#mChart')) return;
   const data=getMetric(mCur).slice().sort((a,b)=>a.d.localeCompare(b.d));
-  $('#mChart').innerHTML=lineChart(data,cfg[2]);
+  $('#mChart').innerHTML=lineChart(data,cfg.c);
   const last=data[data.length-1];
-  $('#mLatest').textContent=last?`最新：${last.v}${cfg[1]}（${last.d}）・${data.length}件`:`${cfg[0]}：まだ記録がありません`;
+  $('#mLatest').textContent=last?`最新：${last.v}${cfg.u}（${last.d}）・${data.length}件`:`${cfg.n}：まだ記録がありません`;
 }
-document.querySelectorAll('#mSeg div').forEach(s=>s.onclick=()=>{
-  document.querySelectorAll('#mSeg div').forEach(x=>x.classList.remove('on')); s.classList.add('on'); mCur=s.dataset.m; renderMetric();
-});
 $('#mAdd').onclick=()=>{
+  const cfg=curMcfg(); if(!cfg){ toast('設定から数値項目を追加してください'); return; }
   const d=$('#mDate').value||today(); const v=parseFloat($('#mVal').value);
   if(isNaN(v)){ toast('数値を入力してください'); return; }
   store.metrics=store.metrics||{}; const arr=store.metrics[mCur]||[]; const ex=arr.find(x=>x.d===d);
   if(ex) ex.v=v; else arr.push({d,v}); store.metrics[mCur]=arr; save(store); $('#mVal').value=''; renderMetric();
-  toast(`${METRICS[mCur][0]}を記録しました 📈`);
+  toast(`${cfg.n}を記録しました 📈`);
 };
 
-/* ---------- backup (export/import) ---------- */
+/* ========== バックアップ ========== */
 $('#bkExport').onclick=()=>{
   const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  a.href=url; a.download=`naritai2026_backup_${today()}.json`; a.click(); URL.revokeObjectURL(url);
+  a.href=url; a.download=`naritai_backup_${today()}.json`; a.click(); URL.revokeObjectURL(url);
   toast('バックアップを書き出しました 💾');
 };
 $('#bkImport').onchange=(e)=>{
   const f=e.target.files[0]; if(!f) return; const r=new FileReader();
   r.onload=()=>{ try{ const data=JSON.parse(r.result); if(typeof data!=='object'||data===null) throw 0;
-    store=Object.assign({},store,data); save(store);
-    renderHabits(); renderRecs(); renderMission(); renderDiary(); renderMetric(); renderHabitStats(); updateHome();
+    store=Object.assign({},store,data); save(store); renderAll();
     toast('読み込み完了 ✓'); }catch(err){ toast('読み込み失敗：JSONを確認してください'); } };
   r.readAsText(f); e.target.value='';
 };
 
-/* ---------- home dynamic ---------- */
-function babyAgeText(){
-  const born=new Date('2026-05-18'); const days=Math.floor((Date.now()-born)/86400000);
-  return days>=0?`第一子・生後 ${days}日`:'第一子';
-}
+/* ========== ホーム動的部 ========== */
 function updateHome(){
-  const done=habitsDone(), tot=HABITS.length, dHas=diaryHas(today());
+  const done=habitsDone(), tot=conf('habits').length, dHas=diaryHas(today());
   $('#stHabit').textContent=`${done}/${tot}`;
   $('#stDiary').textContent=dHas?'記入済み ✓':'未記入';
   $('#stDiary').style.color=dHas?'#19c37d':'#e2682f';
@@ -788,29 +800,207 @@ function updateHome(){
   $('#alertBox').innerHTML=a;
   document.querySelectorAll('#alertBox [data-go]').forEach(el=>el.onclick=()=>switchTab(el.dataset.go));
 }
-$('#focusCard').onclick=()=>push('今日のフォーカス',
-  `<div class="dhero" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff)"><div class="ab">${new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'})}</div><div class="rn">家族時間の不可侵 ＋ ネスペ30分</div></div>`+
-  `<div class="card"><h3>今日のタスク</h3>`+
-  `<div class="hrow"><span class="hnum">2</span><div class="t">朝晩の子どもとの時間</div><div class="box on"></div></div>`+
-  `<div class="hrow"><span class="hnum">4</span><div class="t">ネスペ OSPF 30分</div><div class="box"></div></div>`+
-  `<div class="hrow"><span class="hnum">📝</span><div class="t">日記を書く</div><div class="box"></div></div></div>`+
-  `<div class="card" style="background:var(--tint-blue);"><h3 style="color:#3b6ef5;">CHOからの一言</h3><div style="font-size:11.5px;color:var(--t2);line-height:1.6;">今日は家族時間を最優先。学習は子の昼寝中の30分でOK。詰め込まない。</div></div>`);
-$('#goHabit').onclick=()=>switchTab('habit');
-$('#goDiary').onclick=()=>switchTab('diary');
 
-/* ---------- navigation ---------- */
-const D=$('#detail'), DB=$('#dbody'), DT=$('#dttl');
-function push(title,html){ DT.textContent=title; DB.innerHTML=html; D.classList.add('open'); DB.scrollTop=0; }
-function closeDetail(){ D.classList.remove('open'); }
-$('#backBtn').onclick=closeDetail;
-function switchTab(p){
-  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.p===p));
-  document.querySelectorAll('.pageview').forEach(v=>v.classList.remove('show'));
-  $('#p-'+p).classList.add('show'); closeDetail();
+/* ========== 設定 ========== */
+function openSettings(){
+  const rows=[
+    ['👤','プロフィール',editProfile],
+    ['🎯','今日のフォーカス',editFocus],
+    ['📋','今月の作戦',editStrategy],
+    ['🗺','年表（プラン）',listYears],
+    ['🧑‍🤝‍🧑','チーム（AI専門家）',listTeam],
+    ['✅','行動原則（習慣）',listHabits],
+    ['⭐','マンダラ（柱・進捗）',listPillars],
+    ['📈','数値トレンドの項目',listMetrics]
+  ];
+  push('設定',
+    `<div class="card" style="padding:6px 14px;">`+
+    rows.map((r,i)=>`<div class="hrow" data-i="${i}"><span style="font-size:17px;">${r[0]}</span><div class="t">${r[1]}</div><span style="color:#c3c8d2;font-size:15px;">›</span></div>`).join('')+`</div>`+
+    `<div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:4px 0;line-height:1.6;">設定はこの端末の中だけに保存されます。<br>機種変更に備えて、ホーム下部からバックアップの書き出しを。</div>`,
+    ()=>{ document.querySelectorAll('#dbody .hrow[data-i]').forEach(el=>el.onclick=()=>rows[+el.dataset.i][2]()); });
 }
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.p));
+$('#setBtn').onclick=openSettings;
 
-/* ---------- theme ---------- */
+function editProfile(){
+  const p=Object.assign({},DEF.profile,conf('profile'));
+  push('プロフィール',
+    fld('pfName','名前',p.name)+
+    fld('pfSub','ホームのサブタイトル（今年のテーマなど）',p.sub,false,'例）FY2026「発信する」')+
+    fld('pfBio','自己紹介（AI相談プロンプトに使われます）',p.bio,true,'年齢・仕事・家族・価値観・最終目標など')+
+    fld('pfBL','家族タブの記念日カウンター名（任意）',p.babyLabel,false,'例）第一子誕生')+
+    `<div class="field"><label>カウンター起点日（任意）</label><input id="pfBD" type="date" value="${p.babyDate||''}"></div>`+
+    `<button class="savebtn" id="pfSave">保存する</button>`,
+    ()=>{ $('#pfSave').onclick=()=>{
+      setConf('profile',{name:$('#pfName').value.trim()||'あなた', sub:$('#pfSub').value.trim(), bio:$('#pfBio').value.trim(), babyLabel:$('#pfBL').value.trim(), babyDate:$('#pfBD').value});
+      renderAll(); back(); toast('保存しました ✓'); }; });
+}
+function editFocus(){
+  const f=Object.assign({},DEF.focus,conf('focus'));
+  push('今日のフォーカス',
+    fld('fcBig','フォーカス（改行OK）',f.big,true,'例）家族時間の確保\n＋ 朝30分の学習')+
+    fld('fcTags','タグ（カンマ区切り）',f.tags,false,'例）👨‍👩‍👧 最優先, 📘 学習')+
+    `<button class="savebtn" id="fcSave">保存する</button>`,
+    ()=>{ $('#fcSave').onclick=()=>{ setConf('focus',{big:$('#fcBig').value.trim(),tags:$('#fcTags').value.trim()}); renderHome(); back(); toast('保存しました ✓'); }; });
+}
+function editStrategy(){
+  const st=Object.assign({},DEF.strategy,conf('strategy'));
+  push('今月の作戦',
+    fld('stT','タイトル',st.title,false,'例）🎯 7月の作戦「土台を固める月」')+
+    fld('stB','本文（改行がそのまま反映されます）',st.body,true,'今月の方針・重点・週次の流れなど')+
+    `<div style="font-size:10.5px;color:var(--sub);margin:-6px 0 12px;">ヒント：本文欄は長文OK。見出し行に絵文字を使うと見やすくなります。</div>`+
+    `<button class="savebtn" id="stSave">保存する</button>`,
+    ()=>{ const ta=$('#stB'); ta.style.height='200px';
+      $('#stSave').onclick=()=>{ setConf('strategy',{title:$('#stT').value.trim(),body:$('#stB').value}); renderHome(); back(); toast('保存しました ✓'); }; });
+}
+
+/* --- 年表 --- */
+function listYears(){
+  const ys=conf('years');
+  push('年表の編集',
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 年を追加</h3></div>`+
+    `<div class="card" style="padding:6px 14px;">`+(ys.length?ys.map((y,i)=>
+      `<div class="hrow" data-ed="${i}"><span class="hnum">${i+1}</span><div class="t">${esc(y.y)}<br><span style="color:var(--sub);font-size:11px;">${esc(y.c)}</span></div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
+    ()=>{ $('#lgAdd').onclick=()=>yearForm(-1);
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>yearForm(+el.dataset.ed)); });
+}
+function yearForm(i){
+  const ys=conf('years').slice(); const y=i>=0?ys[i]:{y:'',c:'',g:'',f:''};
+  push(i>=0?'年を編集':'年を追加',
+    fld('yY','年ラベル',y.y,false,'例）FY2026・37→38')+
+    fld('yC','コンセプト（ひとこと）',y.c,false,'例）発信する')+
+    fld('yG','主要目標（「 / 」区切りで複数）',y.g,true,'例）体重78kg / 資格合格 / 家族旅行')+
+    `<div class="field"><label>マーク</label><div class="typesel" id="yF">`+
+    [['','なし'],['now','◀ 現在'],['goal','🎯 ゴール']].map(x=>`<span class="${(y.f||'')===x[0]?'on':''}" data-k="${x[0]}">${x[1]}</span>`).join('')+`</div></div>`+
+    `<button class="savebtn" id="ySave">保存する</button>`+(i>=0?`<div class="delbtn" id="yDel">この年を削除</div>`:''),
+    ()=>{
+      let f=y.f||'';
+      document.querySelectorAll('#yF span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#yF span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); f=s.dataset.k; });
+      $('#ySave').onclick=()=>{
+        const o={y:$('#yY').value.trim(),c:$('#yC').value.trim(),g:$('#yG').value.trim(),f};
+        if(!o.y&&!o.c){ toast('年ラベルかコンセプトを入力してください'); return; }
+        if(i>=0) ys[i]=o; else ys.push(o);
+        setConf('years',ys); renderPlan(); popN(2); listYears(); toast('保存しました ✓'); };
+      const del=$('#yDel'); if(del) del.onclick=()=>{ ys.splice(i,1); setConf('years',ys); renderPlan(); popN(2); listYears(); toast('削除しました'); };
+    });
+}
+
+/* --- チーム --- */
+function listTeam(){
+  const tm=conf('team');
+  push('チームの編集',
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ メンバーを追加</h3></div>`+
+    `<div class="card" style="padding:6px 14px;">`+(tm.length?tm.map((m,i)=>
+      `<div class="hrow" data-ed="${i}"><span style="font-size:18px;">${m.e}</span><div class="t">${esc(m.r)}<br><span style="color:var(--sub);font-size:11px;">${esc(m.a)}</span></div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだいません</div>')+`</div>`,
+    ()=>{ $('#lgAdd').onclick=()=>teamForm(-1);
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>teamForm(+el.dataset.ed)); });
+}
+function teamForm(i){
+  const tm=conf('team').slice(); const m=i>=0?tm[i]:{r:'',a:'',k:'',e:'🧑',c:TINTS[tm.length%TINTS.length],d:''};
+  push(i>=0?'メンバーを編集':'メンバーを追加',
+    fld('tR','名前（ロール名）',m.r,false,'例）Body Coach')+
+    fld('tA','担当領域',m.a,false,'例）健康・体')+
+    fld('tK','担当KPI・目標',m.k,false,'例）体重 78kgへ')+
+    fld('tE','絵文字（アイコン）',m.e,false,'例）💪')+
+    fld('tD','役割の説明（AI相談プロンプトに使われます）',m.d,true,'例）食事・運動・睡眠を整える身体づくりの伴走者')+
+    `<button class="savebtn" id="tSave">保存する</button>`+(i>=0?`<div class="delbtn" id="tDel">このメンバーを削除</div>`:''),
+    ()=>{
+      $('#tSave').onclick=()=>{
+        const o={r:$('#tR').value.trim(),a:$('#tA').value.trim(),k:$('#tK').value.trim(),e:$('#tE').value.trim()||'🧑',c:m.c,d:$('#tD').value.trim()};
+        if(!o.r){ toast('名前を入力してください'); return; }
+        if(i>=0) tm[i]=o; else tm.push(o);
+        setConf('team',tm); renderTeam(); popN(2); listTeam(); toast('保存しました ✓'); };
+      const del=$('#tDel'); if(del) del.onclick=()=>{ tm.splice(i,1); setConf('team',tm); renderTeam(); popN(2); listTeam(); toast('削除しました'); };
+    });
+}
+
+/* --- 習慣 --- */
+function listHabits(){
+  const hb=conf('habits');
+  push('行動原則の編集',
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 原則を追加</h3></div>`+
+    `<div class="card" style="padding:6px 14px;">`+(hb.length?hb.map((h,i)=>
+      `<div class="hrow" data-ed="${i}"><span class="hnum">${i+1}</span><div class="t">${esc(h.t)}</div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`+
+    `<div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:4px 0;">チェック履歴は原則ごとに保存。削除しても過去の記録は消えません。</div>`,
+    ()=>{ $('#lgAdd').onclick=()=>habitForm(-1);
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>habitForm(+el.dataset.ed)); });
+}
+function habitForm(i){
+  const hb=conf('habits').slice(); const h=i>=0?hb[i]:{id:uid('h'),t:''};
+  push(i>=0?'原則を編集':'原則を追加',
+    fld('hT','行動原則',h.t,true,'例）健康ファースト（睡眠・運動・食事）')+
+    `<button class="savebtn" id="hSave">保存する</button>`+(i>=0?`<div class="delbtn" id="hDel">この原則を削除</div>`:''),
+    ()=>{
+      $('#hSave').onclick=()=>{
+        const t=$('#hT').value.trim(); if(!t){ toast('内容を入力してください'); return; }
+        if(i>=0) hb[i]={id:h.id,t}; else hb.push({id:h.id,t});
+        setConf('habits',hb); renderHabits(); updateHome(); popN(2); listHabits(); toast('保存しました ✓'); };
+      const del=$('#hDel'); if(del) del.onclick=()=>{ hb.splice(i,1); setConf('habits',hb); renderHabits(); updateHome(); popN(2); listHabits(); toast('削除しました'); };
+    });
+}
+
+/* --- マンダラ --- */
+function listPillars(){
+  const ms=conf('mandala');
+  push('マンダラの編集',
+    (ms.length<8?`<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 柱を追加（最大8）</h3></div>`:'')+
+    `<div class="card" style="padding:6px 14px;">`+(ms.length?ms.map((p,i)=>
+      `<div class="hrow" data-ed="${i}"><span style="font-size:18px;">${p.e}</span><div class="t">${esc(p.n)}<br><span style="color:var(--sub);font-size:11px;">進捗 ${p.v||0}%・目標${(p.subs||[]).length}個</span></div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
+    ()=>{ const add=$('#lgAdd'); if(add) add.onclick=()=>pillarForm(-1);
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>pillarForm(+el.dataset.ed)); });
+}
+function pillarForm(i){
+  const ms=conf('mandala').slice(); const p=i>=0?ms[i]:{e:'⭐',n:'',th:'',c:PALETTE[ms.length%PALETTE.length],subs:[],o:'',v:0};
+  push(i>=0?'柱を編集':'柱を追加',
+    fld('pE','絵文字',p.e,false,'例）💪')+
+    fld('pN','柱の名前',p.n,false,'例）体力・健康')+
+    fld('pTh','テーマ（ひとこと）',p.th,false,'例）適正体重・細マッチョ')+
+    fld('pSubs','具体目標（1行に1つ・最大8つ）',(p.subs||[]).join('\n'),true,'例）\n体重78kg\n週4日 運動\n朝の散歩習慣')+
+    fld('pO','担当メンバー（チームの名前・任意）',p.o,false,'例）Body Coach')+
+    fld('pV','進捗（0〜100）',String(p.v||0),false,'0〜100の数字')+
+    colorSel('pC',p.c)+
+    `<button class="savebtn" id="pSave">保存する</button>`+(i>=0?`<div class="delbtn" id="pDel">この柱を削除</div>`:''),
+    ()=>{
+      let col=p.c; bindSel('pC',col,v=>col=v);
+      $('#pSave').onclick=()=>{
+        const n=$('#pN').value.trim(); if(!n){ toast('柱の名前を入力してください'); return; }
+        const subs=$('#pSubs').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
+        let v=parseInt($('#pV').value,10); if(isNaN(v)||v<0)v=0; if(v>100)v=100;
+        const o={e:$('#pE').value.trim()||'⭐', n, th:$('#pTh').value.trim(), c:col, subs, o:$('#pO').value.trim(), v};
+        if(i>=0) ms[i]=o; else ms.push(o);
+        setConf('mandala',ms); renderMandala(); renderHome(); popN(2); listPillars(); toast('保存しました ✓'); };
+      const del=$('#pDel'); if(del) del.onclick=()=>{ ms.splice(i,1); setConf('mandala',ms); renderMandala(); renderHome(); popN(2); listPillars(); toast('削除しました'); };
+    });
+}
+
+/* --- 数値項目 --- */
+function listMetrics(){
+  const mc=conf('mconf');
+  push('数値トレンドの項目',
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 項目を追加</h3></div>`+
+    `<div class="card" style="padding:6px 14px;">`+(mc.length?mc.map((c,i)=>
+      `<div class="hrow" data-ed="${i}"><span class="hnum" style="background:${c.c}">📈</span><div class="t">${esc(c.n)}（${esc(c.u)}）</div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
+    ()=>{ $('#lgAdd').onclick=()=>metricForm(-1);
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>metricForm(+el.dataset.ed)); });
+}
+function metricForm(i){
+  const mc=conf('mconf').slice(); const c=i>=0?mc[i]:{k:uid('mk'),n:'',u:'',c:PALETTE[mc.length%PALETTE.length]};
+  push(i>=0?'項目を編集':'項目を追加',
+    fld('mN','項目名',c.n,false,'例）体重')+
+    fld('mU','単位',c.u,false,'例）kg')+
+    colorSel('mC',c.c)+
+    `<button class="savebtn" id="mSave">保存する</button>`+(i>=0?`<div class="delbtn" id="mDel">この項目を削除（記録データも非表示に）</div>`:''),
+    ()=>{
+      let col=c.c; bindSel('mC',col,v=>col=v);
+      $('#mSave').onclick=()=>{
+        const n=$('#mN').value.trim(); if(!n){ toast('項目名を入力してください'); return; }
+        const o={k:c.k,n,u:$('#mU').value.trim(),c:col};
+        if(i>=0) mc[i]=o; else mc.push(o);
+        setConf('mconf',mc); renderMSeg(); popN(2); listMetrics(); toast('保存しました ✓'); };
+      const del=$('#mDel'); if(del) del.onclick=()=>{ mc.splice(i,1); setConf('mconf',mc); renderMSeg(); popN(2); listMetrics(); toast('削除しました'); };
+    });
+}
+
+/* ========== テーマ ========== */
 function applyTheme(){
   const t=store.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
   document.body.classList.toggle('dark', t==='dark');
@@ -821,7 +1011,7 @@ function applyTheme(){
 $('#themeBtn').onclick=()=>{ store.theme=document.body.classList.contains('dark')?'light':'dark'; save(store); applyTheme(); toast(store.theme==='dark'?'ダークモード 🌙':'ライトモード ☀️'); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(!store.theme) applyTheme(); });
 
-/* ---------- PWA ---------- */
+/* ========== PWA ========== */
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
@@ -830,11 +1020,14 @@ window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); defPrompt
   const b=$('#installBtn'); if(b){ b.style.display='block'; b.onclick=()=>defPrompt&&defPrompt.prompt(); } });
 window.addEventListener('appinstalled',()=>{ const c=$('#installCard'); if(c) c.style.display='none'; toast('インストールしました 🎉'); });
 
-/* ---------- init ---------- */
-$('#babyAge').textContent=babyAgeText();
+/* ========== 初期化 ========== */
+function renderAll(){
+  renderHome(); renderPlan(); renderMandala(); renderTeam(); renderHabits();
+  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); updateHome();
+}
 $('#dDate').value=today();
 $('#mDate').value=today();
-renderHabits(); renderRecs(); renderMission(); renderDiary(); renderMetric(); renderHabitStats(); updateHome();
+renderAll();
 applyTheme();
 </script>
 </body>
