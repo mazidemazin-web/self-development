@@ -168,6 +168,26 @@
   .themebtn{width:34px; height:34px; border-radius:50%; background:var(--chip); display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; flex:none;}
   .consultbtn{display:flex; gap:8px; margin:2px 0 8px;}
   .consultbtn .savebtn{font-size:12.5px; padding:12px 6px;}
+  .upbtn{width:27px; height:27px; border-radius:9px; background:var(--chip); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--sub); flex:none; cursor:pointer;}
+
+  /* onboarding */
+  .onb{position:absolute; inset:0; background:var(--bg); z-index:80; display:none; flex-direction:column;}
+  .onb.show{display:flex; animation:fade .3s ease;}
+  .onb .obody{flex:1; overflow-y:auto; padding:calc(26px + env(safe-area-inset-top,0px)) 24px calc(30px + env(safe-area-inset-bottom,0px));}
+  .onb .obody::-webkit-scrollbar{width:0;}
+  .osteps{display:flex; gap:6px; margin-bottom:24px;}
+  .osteps i{flex:1; height:4px; border-radius:2px; background:var(--chip);}
+  .osteps i.on{background:var(--accent);}
+  .obig{font-size:23px; font-weight:800; line-height:1.4; margin-bottom:10px;}
+  .osub{font-size:13px; color:var(--sub); line-height:1.8; margin-bottom:20px;}
+  .ofeat{display:flex; gap:12px; align-items:center; background:var(--card); border-radius:14px; padding:13px; margin-bottom:9px; font-size:12.5px; font-weight:700;}
+  .ofeat .fe{font-size:22px; flex:none;}
+  .ofeat .fs{font-size:10.5px; color:var(--sub); font-weight:500; margin-top:2px;}
+  .otpl{background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px; margin-bottom:11px; cursor:pointer; transition:.15s;}
+  .otpl.on{border-color:var(--accent); background:var(--tint-blue);}
+  .otpl .tn{font-size:14px; font-weight:800;}
+  .otpl .td{font-size:11px; color:var(--sub); line-height:1.6; margin-top:4px;}
+  .oskip{text-align:center; padding:15px; font-size:12.5px; color:var(--sub); cursor:pointer; font-weight:700;}
 </style>
 </head>
 <body>
@@ -176,7 +196,7 @@
 
   <!-- ===== HOME ===== -->
   <div class="body pageview show" id="p-home">
-    <div class="navtitle" style="display:flex;align-items:center;justify-content:space-between;"><span>こんにちは、<span id="uname">あなた</span>さん</span><span style="display:flex;gap:8px;"><span class="themebtn" id="setBtn" title="設定">⚙️</span><span class="themebtn" id="themeBtn" title="ダーク/ライト切替">🌙</span></span></div>
+    <div class="navtitle" style="display:flex;align-items:center;justify-content:space-between;"><span><span id="greet">こんにちは</span>、<span id="uname">あなた</span>さん</span><span style="display:flex;gap:8px;"><span class="themebtn" id="setBtn" title="設定">⚙️</span><span class="themebtn" id="themeBtn" title="ダーク/ライト切替">🌙</span></span></div>
     <div class="navsub" id="homesub"></div>
     <div class="focus" id="focusCard">
       <div class="k">TODAY'S FOCUS</div>
@@ -198,7 +218,7 @@
       <h3>総合進捗</h3>
       <div class="ring">
         <svg width="80" height="80" viewBox="0 0 80 80">
-          <circle cx="40" cy="40" r="33" fill="none" stroke="#eef0f5" stroke-width="10"/>
+          <circle cx="40" cy="40" r="33" fill="none" stroke="var(--chip)" stroke-width="10"/>
           <circle id="ringFill" cx="40" cy="40" r="33" fill="none" stroke="url(#g1)" stroke-width="10" stroke-linecap="round" stroke-dasharray="207" stroke-dashoffset="207" transform="rotate(-90 40 40)"/>
           <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b6ef5"/><stop offset="1" stop-color="#7c4dff"/></linearGradient></defs>
         </svg>
@@ -220,6 +240,14 @@
       </div>
       <div id="mLatest" style="font-size:11px;color:var(--sub);margin-top:7px;"></div>
     </div>
+    <div class="card" id="wrCard">
+      <h3>週次振り返り 🪞</h3>
+      <div id="wrLatest" style="font-size:11.5px;color:var(--t2);line-height:1.65;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="savebtn" id="wrAdd" style="font-size:12.5px;padding:12px 6px;">＋ 今週の振り返り</button>
+        <button class="savebtn" id="wrList" style="font-size:12.5px;padding:12px 6px;background:var(--chip);color:var(--ink);">📚 これまでの記録</button>
+      </div>
+    </div>
     <div class="card" style="background:var(--tint-gray);">
       <h3>⚙ データ管理（バックアップ）</h3>
       <div style="font-size:11px;color:var(--t3);line-height:1.55;margin-bottom:10px;">データはこの端末のブラウザ内だけに保存されます。機種変更・履歴削除で消えないよう、ときどき書き出して保管してください。</div>
@@ -238,19 +266,23 @@
       </div>
       <button class="savebtn" id="installBtn" style="display:none;margin-top:10px;">⬇ このアプリをインストール</button>
     </div>
+    <div style="text-align:center;font-size:10px;color:#aeb4c0;margin:2px 0 6px;">なりたい自分 — Life OS v2.2</div>
   </div>
 
   <!-- ===== PLAN ===== -->
   <div class="body pageview" id="p-plan">
     <div class="navtitle">マイプラン</div>
-    <div class="navsub">年表とマンダラ・タップで詳細/編集</div>
-    <div class="miniseg"><div class="on" data-seg="tl">年表</div><div data-seg="md">9マンダラ</div></div>
+    <div class="navsub">年表・9マンダラ・月次プラン ✏️</div>
+    <div class="miniseg"><div class="on" data-seg="tl">年表</div><div data-seg="md">9マンダラ</div><div data-seg="mo">月次</div></div>
     <div id="seg-tl">
       <div class="tl" id="tlList"></div>
     </div>
     <div id="seg-md" style="display:none;">
       <div class="mand" id="mandGrid"></div>
       <div style="text-align:center;font-size:11px;color:#aeb4c0;margin:8px 0 4px;">柱をタップ → 8つの具体目標を表示</div>
+    </div>
+    <div id="seg-mo" style="display:none;">
+      <div id="moView"></div>
     </div>
   </div>
 
@@ -317,20 +349,46 @@
     <div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:2px 0 4px;">昔の原則も今の自分に合わせて更新していこう</div>
   </div>
 
+  <!-- ===== STUDY (ネスペ) ===== -->
+  <div class="body pageview" id="p-study">
+    <div class="navtitle">ネスペ学習</div>
+    <div class="navsub">一問一答で午前Ⅱ対策・スキマ時間にサクッと 📘</div>
+    <div class="focus" id="nqStartCard" style="background:linear-gradient(135deg,#7c4dff,#3b6ef5);">
+      <div class="k">NW SPECIALIST QUIZ</div>
+      <div class="big">▶ 一問一答を始める</div>
+      <div class="meta"><span id="nqChipToday">今日 0問</span><span id="nqChipBank"></span></div>
+    </div>
+    <div class="card addbtn" id="nqReviewBtn" style="background:var(--tint-pink);"><h3 style="color:#ff5d8f;margin:0;">🔁 苦手だけ復習 <span id="nqWeakN" style="font-size:11px;font-weight:600;"></span></h3></div>
+    <div class="card">
+      <h3>学習記録 📊</h3>
+      <div style="display:flex;gap:12px;text-align:center;">
+        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#7c4dff;" id="nqTotal">0</div><div style="font-size:10px;color:var(--sub);">通算解答</div></div>
+        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#19c37d;" id="nqRate">-%</div><div style="font-size:10px;color:var(--sub);">通算正答率</div></div>
+        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#ff7a00;" id="nqStreak">0</div><div style="font-size:10px;color:var(--sub);">連続学習日</div></div>
+      </div>
+    </div>
+    <div class="card"><h3>分野別の正答率</h3><div id="nqCatList"></div></div>
+    <div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:2px 0 4px;">朝30分の学習枠のウォームアップに 🔥 解いたらテキストへ</div>
+  </div>
+
   <!-- DETAIL -->
   <div class="detail" id="detail">
     <div class="dnav"><div class="back" id="backBtn">‹ 戻る</div><div class="dt" id="dttl">詳細</div></div>
     <div class="dbody" id="dbody"></div>
   </div>
 
+  <!-- ONBOARDING -->
+  <div class="onb" id="onb"><div class="obody" id="onbBody"></div></div>
+
   <div class="toast" id="toast"></div>
 
   <!-- TABS -->
   <div class="tabbar">
     <div class="tab active" data-p="home"><div class="ti">🏠</div>ホーム</div>
-    <div class="tab" data-p="plan"><div class="ti">🗺️</div>13年</div>
+    <div class="tab" data-p="plan"><div class="ti">🗺️</div>プラン</div>
     <div class="tab" data-p="team"><div class="ti">🧑‍🤝‍🧑</div>チーム</div>
     <div class="tab" data-p="habit"><div class="ti">✅</div>習慣</div>
+    <div class="tab" data-p="study"><div class="ti">📘</div>学習</div>
     <div class="tab" data-p="family"><div class="ti">❤️</div>家族</div>
     <div class="tab" data-p="diary"><div class="ti">📔</div>日記</div>
     <div class="tab" data-p="mission"><div class="ti">📜</div>理念</div>
@@ -422,6 +480,8 @@ function bindSel(id,cur,cb){
 /* ========== ホーム ========== */
 function renderHome(){
   const p=conf('profile');
+  const h=new Date().getHours();
+  $('#greet').textContent = h<4?'おつかれさま':h<11?'おはようございます':h<18?'こんにちは':'こんばんは';
   $('#uname').textContent=p.name||'あなた';
   $('#homesub').textContent=p.sub||'';
   const f=conf('focus');
@@ -459,11 +519,14 @@ function openYear(i){
     `<div class="card addbtn" style="background:var(--tint-blue);" id="yEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ この年を編集</h3></div>`,
     ()=>{ $('#yEdit').onclick=()=>yearForm(i); });
 }
-document.querySelectorAll('.miniseg[id="planSeg"] div, #planSeg div').forEach(()=>{});
-document.querySelectorAll('#p-plan .miniseg div').forEach(s=>s.onclick=()=>{
-  document.querySelectorAll('#p-plan .miniseg div').forEach(x=>x.classList.remove('on')); s.classList.add('on');
-  const tl=s.dataset.seg==='tl'; $('#seg-tl').style.display=tl?'block':'none'; $('#seg-md').style.display=tl?'none':'block';
-});
+function showSeg(seg){
+  document.querySelectorAll('#p-plan .miniseg div').forEach(x=>x.classList.toggle('on',x.dataset.seg===seg));
+  $('#seg-tl').style.display=seg==='tl'?'block':'none';
+  $('#seg-md').style.display=seg==='md'?'block':'none';
+  $('#seg-mo').style.display=seg==='mo'?'block':'none';
+  if(seg==='mo') renderMonth();
+}
+document.querySelectorAll('#p-plan .miniseg div').forEach(s=>s.onclick=()=>showSeg(s.dataset.seg));
 
 const MAND_ORDER=[0,1,2,3,-1,4,5,6,7];
 function renderMandala(){
@@ -492,6 +555,78 @@ function openMandala(i){
     ()=>{ $('#mEdit').onclick=()=>pillarForm(i); });
 }
 
+/* ========== 月次プラン ========== */
+let moCur=null;
+function ymNow(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function ymShift(k,n){ const p=k.split('-'); const d=new Date(+p[0],+p[1]-1+n,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function ymLabel(k){ const p=k.split('-'); return `${p[0]}年${+p[1]}月`; }
+function getMonths(){ return store.months||[]; }
+function findMonth(k){ return getMonths().find(x=>x.m===k); }
+function moDone(k){ store.mdone=store.mdone||{}; store.mdone[k]=store.mdone[k]||{}; return store.mdone[k]; }
+function moRate(k){
+  const mo=findMonth(k); if(!mo) return null;
+  const tot=(mo.do||[]).length+(mo.dont||[]).length; if(!tot) return null;
+  const d=moDone(k); return Math.round(Object.keys(d).filter(x=>d[x]).length/tot*100);
+}
+function renderMonth(){
+  if(!$('#moView')) return;
+  if(!moCur) moCur=ymNow();
+  const mo=findMonth(moCur); const done=moDone(moCur);
+  const yNow=conf('years').find(y=>(y.f||'')==='now');
+  let h=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">`+
+    `<span class="themebtn" id="moPrev">‹</span>`+
+    `<div style="flex:1;text-align:center;"><div style="font-size:16px;font-weight:800;">${ymLabel(moCur)}</div>`+
+    (yNow?`<div style="font-size:10.5px;color:var(--sub);">今年のコンセプト「${esc(yNow.c)}」</div>`:'')+`</div>`+
+    `<span class="themebtn" id="moNext">›</span></div>`;
+  if(!mo){
+    h+=`<div class="card addbtn" style="background:var(--tint-blue);" id="moNew"><h3 style="color:#3b6ef5;margin:0;">＋ ${ymLabel(moCur)}のプランを作成</h3></div>`+
+      `<div class="empty">コンセプト・やること・やめることを決めて、毎日チェックしましょう</div>`;
+  } else {
+    const rate=moRate(moCur);
+    h+=`<div class="focus" id="moConcept"><div class="k">MONTHLY CONCEPT</div><div class="big">${esc(mo.c||'（コンセプト未設定）')}</div>`+
+      (rate!=null?`<div class="meta"><span>達成 ${rate}%</span></div>`:'')+`</div>`;
+    h+=`<div class="card"><h3>✅ やること</h3>`+((mo.do||[]).length?(mo.do||[]).map((t,i)=>{
+      const on=done['d'+i];
+      return `<div class="hrow moitem ${on?'done':''}" data-k="d${i}"><span class="hnum" style="background:#19c37d;">${i+1}</span><div class="t">${esc(t)}</div><div class="box ${on?'on':''}"></div></div>`;
+    }).join(''):'<div class="empty">未設定</div>')+`</div>`;
+    h+=`<div class="card"><h3>🚫 やめること <span style="font-weight:500;font-size:10px;color:var(--sub);">（守れたら✓）</span></h3>`+((mo.dont||[]).length?(mo.dont||[]).map((t,i)=>{
+      const on=done['n'+i];
+      return `<div class="hrow moitem ${on?'done':''}" data-k="n${i}"><span class="hnum" style="background:#ff5d8f;">✗</span><div class="t">${esc(t)}</div><div class="box ${on?'on':''}"></div></div>`;
+    }).join(''):'<div class="empty">未設定</div>')+`</div>`;
+    h+=`<div class="card addbtn" style="background:var(--tint-blue);" id="moEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ この月を編集</h3></div>`;
+  }
+  $('#moView').innerHTML=h;
+  $('#moPrev').onclick=()=>{ moCur=ymShift(moCur,-1); renderMonth(); };
+  $('#moNext').onclick=()=>{ moCur=ymShift(moCur,1); renderMonth(); };
+  const nw=$('#moNew'); if(nw) nw.onclick=()=>monthForm(moCur);
+  const ed=$('#moEdit'); if(ed) ed.onclick=()=>monthForm(moCur);
+  document.querySelectorAll('#moView .moitem').forEach(r=>r.onclick=()=>{
+    const d=moDone(moCur); const k=r.dataset.k;
+    d[k]=!d[k]; if(!d[k]) delete d[k];
+    save(store); renderMonth();
+  });
+}
+function monthForm(k){
+  const mo=findMonth(k);
+  push(`${ymLabel(k)}のプラン`,
+    fld('moC','今月のコンセプト（ひとこと）',mo?mo.c:'',false,'例）土台を固める')+
+    fld('moDo','やること（1行に1つ）',(mo&&mo.do||[]).join('\n'),true,'例）\nネスペ 朝30分\n月1 成長記録')+
+    fld('moDont','やめること（1行に1つ）',(mo&&mo.dont||[]).join('\n'),true,'例）\n22時以降のスマホ')+
+    `<button class="savebtn" id="moSave">保存する</button>`+(mo?`<div class="delbtn" id="moDel">この月のプランを削除</div>`:''),
+    ()=>{
+      $('#moSave').onclick=()=>{
+        const c=$('#moC').value.trim();
+        const doArr=$('#moDo').value.split('\n').map(x=>x.trim()).filter(Boolean);
+        const dontArr=$('#moDont').value.split('\n').map(x=>x.trim()).filter(Boolean);
+        if(!c&&!doArr.length&&!dontArr.length){ toast('どれか1つは入力してください'); return; }
+        const arr=getMonths().filter(x=>x.m!==k);
+        arr.push({m:k, c, do:doArr, dont:dontArr}); arr.sort((a,b)=>a.m.localeCompare(b.m));
+        store.months=arr; save(store); renderMonth(); closeDetail(); toast('保存しました ✓');
+      };
+      const del=$('#moDel'); if(del) del.onclick=()=>{ store.months=getMonths().filter(x=>x.m!==k); save(store); renderMonth(); closeDetail(); toast('削除しました'); };
+    });
+}
+
 /* ========== チーム ========== */
 function renderTeam(){
   const tm=conf('team');
@@ -507,6 +642,10 @@ function buildConsultPrompt(m){
   conf('mconf').forEach(cfg=>{ const a=getMetric(cfg.k).slice().sort((x,y)=>x.d.localeCompare(y.d)); const l=a[a.length-1]; if(l) met+=`- ${cfg.n}：${l.v}${cfg.u}（${l.d}時点）\n`; });
   const dl=getDiary().slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
   const di=dl.map(e=>`  - ${e.date}: ${(e.text||'').replace(/\n/g,' ').slice(0,80)}`).join('\n');
+  const rv=latestReview();
+  const rvLine=rv?`- 直近の週次振り返り（${rv.date}）：良かった=${(rv.good||'').replace(/\n/g,' ').slice(0,60)} / 課題=${(rv.issue||'').replace(/\n/g,' ').slice(0,60)} / 来週の一手=${(rv.next||'').replace(/\n/g,' ').slice(0,60)}\n`:'';
+  const moNow=findMonth(ymNow());
+  const moLine=moNow?`- 今月のプラン（${ymNow()}）：コンセプト「${moNow.c||''}」・達成率${moRate(ymNow())??0}%（やること：${(moNow.do||[]).join('、')}／やめること：${(moNow.dont||[]).join('、')}）\n`:'';
   return `# ロール
 あなたは ${p.name||'ユーザー'} 専属の「${m.r}」（${m.d||m.a}）です。担当KPI：${m.k}。
 専門家として、以下のコンテキストを踏まえて具体的に助言してください。
@@ -516,7 +655,7 @@ ${p.bio||'（プロフィール未設定）'}
 
 # 現在の状況（アプリの実データ・${today()}時点）
 - 行動原則チェック：今日 ${done}/${tot}・連続${habitStreak()}日・直近7日達成率 ${avgRate(7)}%
-${met||'- 数値記録：まだなし\n'}${di?`- 直近の日記：\n${di}\n`:''}
+${met||'- 数値記録：まだなし\n'}${moLine}${rvLine}${di?`- 直近の日記：\n${di}\n`:''}
 # 応答ルール
 - 要点は3つまで。必ず「次の一歩」を具体的に示す
 - 中身のない励ましは不要
@@ -621,8 +760,11 @@ function renderMission(){
   const ms=getMission();
   if(!ms.length){ $('#msList').innerHTML='<div class="empty">項目がありません。＋から追加できます</div>'; return; }
   $('#msList').innerHTML = ms.map((m,i)=>
-    `<div class="hrow" data-id="${m.id}"><span class="hnum">${i+1}</span><div class="t">${esc(m.t)}</div><span style="color:#c3c8d2;font-size:15px;">›</span></div>`).join('');
+    `<div class="hrow" data-id="${m.id}"><span class="hnum">${i+1}</span><div class="t">${esc(m.t)}</div>${i>0?`<span class="upbtn" data-up="${i}">↑</span>`:''}<span style="color:#c3c8d2;font-size:15px;">›</span></div>`).join('');
   document.querySelectorAll('#msList .hrow').forEach(r=>r.onclick=()=>openMission(r.dataset.id));
+  document.querySelectorAll('#msList .upbtn').forEach(b=>b.onclick=ev=>{ ev.stopPropagation();
+    const i=+b.dataset.up; const arr=getMission(); [arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+    store.mission=arr; save(store); renderMission(); });
 }
 function openMission(id){
   const ms=getMission(); const idx=ms.findIndex(x=>x.id===id); if(idx<0)return; const m=ms[idx];
@@ -703,6 +845,47 @@ $('#dDl').onclick=()=>{
   toast('ダウンロードしました');
 };
 
+/* ========== 週次振り返り ========== */
+function getReviews(){ return store.reviews||[]; }
+function latestReview(){ return getReviews().slice().sort((a,b)=>b.date.localeCompare(a.date))[0]; }
+function renderReview(){
+  if(!$('#wrLatest')) return;
+  const rv=latestReview();
+  if(!rv){ $('#wrLatest').innerHTML='週1回・5分だけ立ち止まる。<b>振り返りは継続の最大のコツ</b>です。'; return; }
+  const days=Math.floor((Date.now()-new Date(rv.date+'T00:00:00'))/86400000);
+  $('#wrLatest').innerHTML=`<b>${rv.date}</b>（${days}日前）✏️ ${esc((rv.good||'').split('\n')[0]).slice(0,36)}`+
+    (days>=10?`<br><span style="color:#e2682f;">そろそろ今週の振り返りを 🪞</span>`:'');
+}
+function reviewForm(id){
+  const rv=id?getReviews().find(x=>x.id===id):null;
+  push(rv?'振り返りを編集':'今週の振り返り',
+    `<div class="field"><label>日付</label><input id="wrDate" type="date" value="${rv?rv.date:today()}"></div>`+
+    fld('wrGood','うまくいったこと ✨',rv?rv.good:'',true,'小さなことでOK。続いた習慣・嬉しかったこと')+
+    fld('wrIssue','つまずいたこと・課題 🌧',rv?rv.issue:'',true,'責めずに事実だけ書く')+
+    fld('wrNext','来週の一手（1つだけ）🎯',rv?rv.next:'',true,'欲張らず、最も効く1つに絞る')+
+    `<button class="savebtn" id="wrSave">保存する</button>`+(rv?`<div class="delbtn" id="wrDel">この振り返りを削除</div>`:''),
+    ()=>{
+      $('#wrSave').onclick=()=>{
+        const o={id:rv?rv.id:uid('w'), date:$('#wrDate').value||today(), good:$('#wrGood').value.trim(), issue:$('#wrIssue').value.trim(), next:$('#wrNext').value.trim()};
+        if(!o.good&&!o.issue&&!o.next){ toast('どれか1つは書いてみましょう'); return; }
+        const arr=getReviews().filter(x=>x.id!==o.id); arr.push(o);
+        store.reviews=arr; save(store); renderReview(); closeDetail(); toast('振り返りを保存しました 🪞');
+      };
+      const del=$('#wrDel'); if(del) del.onclick=()=>{ store.reviews=getReviews().filter(x=>x.id!==id); save(store); renderReview(); closeDetail(); toast('削除しました'); };
+    });
+}
+function reviewList(){
+  const list=getReviews().slice().sort((a,b)=>b.date.localeCompare(a.date));
+  push('週次振り返り',
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="wrNew"><h3 style="color:#3b6ef5;margin:0;">＋ 振り返りを追加</h3></div>`+
+    `<div class="card" style="padding:6px 14px;">`+(list.length?list.map(r=>
+      `<div class="hrow" data-id="${r.id}"><span class="hnum" style="background:#7c4dff;">🪞</span><div class="t">${r.date}<br><span style="color:var(--sub);font-size:11px;">${esc((r.good||r.next||'').split('\n')[0]).slice(0,30)}</span></div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだ振り返りがありません</div>')+`</div>`,
+    ()=>{ $('#wrNew').onclick=()=>reviewForm(null);
+      document.querySelectorAll('#dbody .hrow[data-id]').forEach(el=>el.onclick=()=>reviewForm(el.dataset.id)); });
+}
+$('#wrAdd').onclick=()=>reviewForm(null);
+$('#wrList').onclick=()=>reviewList();
+
 /* ========== 統計 ========== */
 function dateOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
 function habitDoneCount(d){ return Object.keys(store['h_'+d]||{}).length; }
@@ -772,6 +955,7 @@ $('#bkExport').onclick=()=>{
   const blob=new Blob([JSON.stringify(store,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob); const a=document.createElement('a');
   a.href=url; a.download=`naritai_backup_${today()}.json`; a.click(); URL.revokeObjectURL(url);
+  store.lastBackup=today(); save(store); updateHome();
   toast('バックアップを書き出しました 💾');
 };
 $('#bkImport').onchange=(e)=>{
@@ -796,8 +980,12 @@ function updateHome(){
   if(done<tot) a+=`<div class="hrow" data-go="habit" style="cursor:pointer;"><span class="hnum" style="background:#ff9f0a;">!</span><div class="t" style="color:#e2682f;">習慣チェックが未完了（${done}/${tot}）→</div></div>`;
   if(!dHas) a+=`<div class="hrow" data-go="diary" style="cursor:pointer;"><span class="hnum" style="background:#19c37d;">!</span><div class="t" style="color:#e2682f;">今日の日記がまだ未記入 →</div></div>`;
   if(!a) a=`<div style="font-size:11.5px;color:#19c37d;padding:9px 2px 2px;">今日のやることは完了 ✓ いい調子！</div>`;
+  const lb=store.lastBackup;
+  const lbDays=lb?Math.floor((Date.now()-new Date(lb+'T00:00:00'))/86400000):null;
+  if(totalLoggedDays()>=3 && (!lb||lbDays>=14))
+    a+=`<div class="hrow" data-go="bk" style="cursor:pointer;"><span class="hnum" style="background:#7c4dff;">💾</span><div class="t" style="color:#7c4dff;">${lb?`バックアップから${lbDays}日経過`:'バックアップがまだありません'} → タップで書き出し</div></div>`;
   $('#alertBox').innerHTML=a;
-  document.querySelectorAll('#alertBox [data-go]').forEach(el=>el.onclick=()=>switchTab(el.dataset.go));
+  document.querySelectorAll('#alertBox [data-go]').forEach(el=>el.onclick=()=>{ el.dataset.go==='bk'?$('#bkExport').click():switchTab(el.dataset.go); });
 }
 
 /* ========== 設定 ========== */
@@ -852,15 +1040,26 @@ function editStrategy(){
       $('#stSave').onclick=()=>{ setConf('strategy',{title:$('#stT').value.trim(),body:$('#stB').value}); renderHome(); back(); toast('保存しました ✓'); }; });
 }
 
+/* --- 並び替えヘルパー --- */
+function upRow(key,i,rerenderMain,relist){
+  const arr=conf(key).slice(); [arr[i-1],arr[i]]=[arr[i],arr[i-1]];
+  setConf(key,arr); rerenderMain(); popN(1); relist();
+}
+function bindUp(key,rerenderMain,relist){
+  document.querySelectorAll('#dbody .upbtn').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); upRow(key,+b.dataset.up,rerenderMain,relist); });
+}
+const upHtml=i=>i>0?`<span class="upbtn" data-up="${i}">↑</span>`:'';
+
 /* --- 年表 --- */
 function listYears(){
   const ys=conf('years');
   push('年表の編集',
     `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 年を追加</h3></div>`+
     `<div class="card" style="padding:6px 14px;">`+(ys.length?ys.map((y,i)=>
-      `<div class="hrow" data-ed="${i}"><span class="hnum">${i+1}</span><div class="t">${esc(y.y)}<br><span style="color:var(--sub);font-size:11px;">${esc(y.c)}</span></div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
+      `<div class="hrow" data-ed="${i}"><span class="hnum">${i+1}</span><div class="t">${esc(y.y)}<br><span style="color:var(--sub);font-size:11px;">${esc(y.c)}</span></div>${upHtml(i)}<span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
     ()=>{ $('#lgAdd').onclick=()=>yearForm(-1);
-      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>yearForm(+el.dataset.ed)); });
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>yearForm(+el.dataset.ed));
+      bindUp('years',renderPlan,listYears); });
 }
 function yearForm(i){
   const ys=conf('years').slice(); const y=i>=0?ys[i]:{y:'',c:'',g:'',f:''};
@@ -889,9 +1088,10 @@ function listTeam(){
   push('チームの編集',
     `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ メンバーを追加</h3></div>`+
     `<div class="card" style="padding:6px 14px;">`+(tm.length?tm.map((m,i)=>
-      `<div class="hrow" data-ed="${i}"><span style="font-size:18px;">${m.e}</span><div class="t">${esc(m.r)}<br><span style="color:var(--sub);font-size:11px;">${esc(m.a)}</span></div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだいません</div>')+`</div>`,
+      `<div class="hrow" data-ed="${i}"><span style="font-size:18px;">${m.e}</span><div class="t">${esc(m.r)}<br><span style="color:var(--sub);font-size:11px;">${esc(m.a)}</span></div>${upHtml(i)}<span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだいません</div>')+`</div>`,
     ()=>{ $('#lgAdd').onclick=()=>teamForm(-1);
-      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>teamForm(+el.dataset.ed)); });
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>teamForm(+el.dataset.ed));
+      bindUp('team',renderTeam,listTeam); });
 }
 function teamForm(i){
   const tm=conf('team').slice(); const m=i>=0?tm[i]:{r:'',a:'',k:'',e:'🧑',c:TINTS[tm.length%TINTS.length],d:''};
@@ -918,10 +1118,11 @@ function listHabits(){
   push('行動原則の編集',
     `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 原則を追加</h3></div>`+
     `<div class="card" style="padding:6px 14px;">`+(hb.length?hb.map((h,i)=>
-      `<div class="hrow" data-ed="${i}"><span class="hnum">${i+1}</span><div class="t">${esc(h.t)}</div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`+
+      `<div class="hrow" data-ed="${i}"><span class="hnum">${i+1}</span><div class="t">${esc(h.t)}</div>${upHtml(i)}<span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`+
     `<div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:4px 0;">チェック履歴は原則ごとに保存。削除しても過去の記録は消えません。</div>`,
     ()=>{ $('#lgAdd').onclick=()=>habitForm(-1);
-      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>habitForm(+el.dataset.ed)); });
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>habitForm(+el.dataset.ed));
+      bindUp('habits',()=>{renderHabits();updateHome();},listHabits); });
 }
 function habitForm(i){
   const hb=conf('habits').slice(); const h=i>=0?hb[i]:{id:uid('h'),t:''};
@@ -943,9 +1144,10 @@ function listPillars(){
   push('マンダラの編集',
     (ms.length<8?`<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 柱を追加（最大8）</h3></div>`:'')+
     `<div class="card" style="padding:6px 14px;">`+(ms.length?ms.map((p,i)=>
-      `<div class="hrow" data-ed="${i}"><span style="font-size:18px;">${p.e}</span><div class="t">${esc(p.n)}<br><span style="color:var(--sub);font-size:11px;">進捗 ${p.v||0}%・目標${(p.subs||[]).length}個</span></div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
+      `<div class="hrow" data-ed="${i}"><span style="font-size:18px;">${p.e}</span><div class="t">${esc(p.n)}<br><span style="color:var(--sub);font-size:11px;">進捗 ${p.v||0}%・目標${(p.subs||[]).length}個</span></div>${upHtml(i)}<span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
     ()=>{ const add=$('#lgAdd'); if(add) add.onclick=()=>pillarForm(-1);
-      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>pillarForm(+el.dataset.ed)); });
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>pillarForm(+el.dataset.ed));
+      bindUp('mandala',()=>{renderMandala();renderHome();},listPillars); });
 }
 function pillarForm(i){
   const ms=conf('mandala').slice(); const p=i>=0?ms[i]:{e:'⭐',n:'',th:'',c:PALETTE[ms.length%PALETTE.length],subs:[],o:'',v:0};
@@ -977,9 +1179,10 @@ function listMetrics(){
   push('数値トレンドの項目',
     `<div class="card addbtn" style="background:var(--tint-blue);" id="lgAdd"><h3 style="color:#3b6ef5;margin:0;">＋ 項目を追加</h3></div>`+
     `<div class="card" style="padding:6px 14px;">`+(mc.length?mc.map((c,i)=>
-      `<div class="hrow" data-ed="${i}"><span class="hnum" style="background:${c.c}">📈</span><div class="t">${esc(c.n)}（${esc(c.u)}）</div><span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
+      `<div class="hrow" data-ed="${i}"><span class="hnum" style="background:${c.c}">📈</span><div class="t">${esc(c.n)}（${esc(c.u)}）</div>${upHtml(i)}<span style="color:#c3c8d2;">›</span></div>`).join(''):'<div class="empty">まだありません</div>')+`</div>`,
     ()=>{ $('#lgAdd').onclick=()=>metricForm(-1);
-      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>metricForm(+el.dataset.ed)); });
+      document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>metricForm(+el.dataset.ed));
+      bindUp('mconf',renderMSeg,listMetrics); });
 }
 function metricForm(i){
   const mc=conf('mconf').slice(); const c=i>=0?mc[i]:{k:uid('mk'),n:'',u:'',c:PALETTE[mc.length%PALETTE.length]};
@@ -998,6 +1201,174 @@ function metricForm(i){
       const del=$('#mDel'); if(del) del.onclick=()=>{ mc.splice(i,1); setConf('mconf',mc); renderMSeg(); popN(2); listMetrics(); toast('削除しました'); };
     });
 }
+
+/* ========== ネスペ一問一答 ========== */
+const NQ_CATS=[['基礎','#3b6ef5'],['ルーティング','#7c4dff'],['LAN・スイッチ','#19c37d'],['セキュリティ','#ff5d8f'],['無線','#ff9f0a'],['設計・運用','#e2682f']];
+const NQ=[
+/* --- 基礎 --- */
+{c:'基礎',q:'OSI参照モデルで、ルータが主に動作する層はどれか。',ch:['データリンク層','ネットワーク層','トランスポート層','セッション層'],a:1,ex:'ルータはIPアドレスを基に経路制御を行うネットワーク層（第3層）の装置。L2スイッチはデータリンク層。'},
+{c:'基礎',q:'コネクションレス型で、リアルタイム性を重視する通信に適したプロトコルはどれか。',ch:['TCP','UDP','SCTP','ICMP'],a:1,ex:'UDPは確認応答や再送を行わないため低遅延。音声・映像配信やDNS問い合わせに使われる。'},
+{c:'基礎',q:'MTUが1500バイトのイーサネット環境における、TCPのMSSの典型値はどれか。',ch:['1500バイト','1480バイト','1460バイト','1400バイト'],a:2,ex:'MSS＝MTU(1500)−IPヘッダ(20)−TCPヘッダ(20)＝1460バイト。'},
+{c:'基礎',q:'ARPの役割として適切なものはどれか。',ch:['MACアドレスからIPアドレスを解決する','IPアドレスからMACアドレスを解決する','ホスト名からIPアドレスを解決する','IPアドレスを動的に割り当てる'],a:1,ex:'ARPは宛先IPアドレスに対応するMACアドレスをブロードキャストで問い合わせる。逆はRARP、名前解決はDNS、動的割当はDHCP。'},
+{c:'基礎',q:'pingコマンドが利用しているプロトコルはどれか。',ch:['SNMP','ICMP','IGMP','ARP'],a:1,ex:'pingはICMPのエコー要求／エコー応答で到達性を確認する。'},
+{c:'基礎',q:'IPv6アドレスの長さは何ビットか。',ch:['32ビット','64ビット','128ビット','256ビット'],a:2,ex:'IPv6は128ビット。IPv4の32ビットに比べ広大なアドレス空間を持つ。'},
+{c:'基礎',q:'TCPコネクション確立時のパケット交換の正しい順序はどれか。',ch:['SYN → ACK → SYN/ACK','SYN → SYN/ACK → ACK','ACK → SYN → SYN/ACK','SYN/ACK → SYN → ACK'],a:1,ex:'3ウェイハンドシェイク：クライアントSYN → サーバSYN/ACK → クライアントACK。'},
+{c:'基礎',q:'ウェルノウンポート443番を使用するプロトコルはどれか。',ch:['HTTP','HTTPS','SSH','SMTP'],a:1,ex:'443はHTTPS(HTTP over TLS)。HTTP=80、SSH=22、SMTP=25。'},
+/* --- ルーティング --- */
+{c:'ルーティング',q:'OSPFのメトリックとして使用されるものはどれか。',ch:['ホップ数','コスト（帯域幅ベース）','遅延時間','パス属性'],a:1,ex:'OSPFは帯域幅から算出したコストの合計が最小の経路を選ぶ。ホップ数はRIP、パス属性はBGP。'},
+{c:'ルーティング',q:'BGPのルーティング方式の分類として適切なものはどれか。',ch:['ディスタンスベクタ型','リンクステート型','パスベクトル型','ハイブリッド型'],a:2,ex:'BGPは経由ASのリスト（ASパス）で経路を判断するパスベクトル型。OSPFはリンクステート型、RIPはディスタンスベクタ型。'},
+{c:'ルーティング',q:'RIPで到達可能とみなされる最大ホップ数はどれか。',ch:['15','16','32','255'],a:0,ex:'RIPは15ホップまで。16は到達不能（無限大）を意味する。'},
+{c:'ルーティング',q:'OSPFでDR／BDRを選出する主な目的はどれか。',ch:['ルータの負荷分散','LSA交換の効率化','経路の暗号化','デフォルトルートの生成'],a:1,ex:'マルチアクセスネットワークでは全ルータ同士の隣接関係を作らず、DR/BDR経由でLSAを交換し数を削減する。'},
+{c:'ルーティング',q:'ルーティングテーブルに複数の経路候補がある場合、最優先されるものはどれか。',ch:['メトリックが最小の経路','プレフィックス長が最も長い経路','最後に学習した経路','管理距離が最大の経路'],a:1,ex:'ロンゲストマッチ（最長プレフィックス一致）が最優先。その後にプロトコルの優先度やメトリックで比較する。'},
+{c:'ルーティング',q:'デフォルトルートの表記として正しいものはどれか。',ch:['0.0.0.0/0','255.255.255.255/32','127.0.0.1/8','0.0.0.0/32'],a:0,ex:'0.0.0.0/0はすべての宛先にマッチする経路。ロンゲストマッチで他に該当がない場合に使われる。'},
+{c:'ルーティング',q:'VRRPの主な目的はどれか。',ch:['負荷分散','デフォルトゲートウェイの冗長化','経路情報の交換','VLAN間ルーティング'],a:1,ex:'VRRPは複数のルータで仮想IPを共有し、マスタ障害時にバックアップが引き継ぐことでGWを冗長化する。'},
+{c:'ルーティング',q:'AS（自律システム）間の経路制御に使用されるプロトコルはどれか。',ch:['OSPF','RIP','BGP','IS-IS'],a:2,ex:'AS間はEGPであるBGP（BGP4）を使用。OSPF/RIP/IS-ISはAS内部用のIGP。'},
+/* --- LAN・スイッチ --- */
+{c:'LAN・スイッチ',q:'異なるVLAN間で通信するために必要な装置はどれか。',ch:['L2スイッチ','リピータハブ','L3スイッチまたはルータ','ブリッジ'],a:2,ex:'VLANはブロードキャストドメインを分割するため、VLAN間の通信にはレイヤ3の中継が必要。'},
+{c:'LAN・スイッチ',q:'IEEE 802.1Qが規定しているものはどれか。',ch:['リンクアグリゲーション','VLANタギング','スパニングツリー','ポート認証'],a:1,ex:'802.1QはイーサネットフレームにVLANタグを挿入する規格。トランクポートで複数VLANを多重化できる。'},
+{c:'LAN・スイッチ',q:'スパニングツリープロトコル（STP）の主な目的はどれか。',ch:['帯域幅の拡大','ループの防止','VLANの拡張','通信の暗号化'],a:1,ex:'STPは冗長構成のL2ネットワークで一部ポートをブロックし、ブロードキャストストームの原因となるループを防ぐ。'},
+{c:'LAN・スイッチ',q:'複数の物理リンクを束ねて1本の論理リンクとして扱う技術はどれか。',ch:['スパニングツリー','リンクアグリゲーション','ポートミラーリング','カスケード接続'],a:1,ex:'リンクアグリゲーション（IEEE 802.3ad、LACP）は帯域拡大と冗長化を同時に実現する。'},
+{c:'LAN・スイッチ',q:'L2スイッチがMACアドレステーブルを学習する方法はどれか。',ch:['受信フレームの宛先MACを記録','受信フレームの送信元MACを記録','ARP要求を定期送信','管理者が手動登録'],a:1,ex:'スイッチは受信フレームの送信元MACと受信ポートを対応付けて学習し、以後のフレームを該当ポートだけに転送する。'},
+{c:'LAN・スイッチ',q:'ブロードキャストドメインを分割できるものはどれか。',ch:['リピータハブ','L2スイッチ','VLAN','ブリッジ'],a:2,ex:'L2スイッチやブリッジが分割するのはコリジョンドメイン。ブロードキャストドメインの分割はVLANまたはルータ。'},
+{c:'LAN・スイッチ',q:'LANケーブル経由で機器に電力を供給する規格はどれか。',ch:['IEEE 802.3af','IEEE 802.1X','IEEE 802.11ac','IEEE 802.1D'],a:0,ex:'PoEはIEEE 802.3af（〜15.4W）、802.3at（PoE+、〜30W）。無線APやIP電話への給電に使われる。'},
+{c:'LAN・スイッチ',q:'ポートミラーリングの主な用途はどれか。',ch:['帯域幅の拡大','通信の暗号化','トラフィックの監視・解析','ループの防止'],a:2,ex:'特定ポートの通信を複製して監視用ポートに転送し、パケットキャプチャやIDSでの解析に利用する。'},
+/* --- セキュリティ --- */
+{c:'セキュリティ',q:'TLSにおいてサーバの正当性を確認する仕組みはどれか。',ch:['共通鍵の事前共有','サーバ証明書の検証','IPアドレスの逆引き','MACアドレス認証'],a:1,ex:'クライアントはCAが署名したサーバ証明書を検証し、接続先の正当性を確認する。'},
+{c:'セキュリティ',q:'IPsecのESPが提供する機能はどれか。',ch:['認証のみ','暗号化のみ','暗号化と認証','鍵交換'],a:2,ex:'ESPはペイロードの暗号化に加え認証も提供。AHは認証のみ、鍵交換はIKEが担う。'},
+{c:'セキュリティ',q:'DMZを設置する主な目的はどれか。',ch:['社内LANの高速化','公開サーバを内部LANから分離する','無線LANの暗号化','経路の冗長化'],a:1,ex:'公開サーバが侵害されても内部LANへ被害が及びにくいよう、FWで区切られた中間セグメントに配置する。'},
+{c:'セキュリティ',q:'DNSキャッシュポイズニングへの対策として有効なものはどれか。',ch:['DNSSEC','DNSラウンドロビン','ダイナミックDNS','DNSフォワーダ'],a:0,ex:'DNSSECはリソースレコードにデジタル署名を付与し、応答の改ざんを検知できる。'},
+{c:'セキュリティ',q:'WPA3で新たに採用された鍵交換方式はどれか。',ch:['WEP','TKIP','SAE','PSKの平文交換'],a:2,ex:'SAE（Simultaneous Authentication of Equals）は辞書攻撃に強く、WPA2-PSKの弱点を改善した。'},
+{c:'セキュリティ',q:'ステートフルインスペクション型FWの特徴はどれか。',ch:['パケットを1つずつ独立に検査する','通信セッションの状態を追跡して判断する','アプリケーション層の内容を書き換える','すべての通信を暗号化する'],a:1,ex:'コネクションの状態表を保持し、確立済み通信の戻りパケットを動的に許可する。'},
+{c:'セキュリティ',q:'SPF（Sender Policy Framework）で確認できるものはどれか。',ch:['メール本文の改ざん','送信元IPアドレスがドメインの正規サーバか','添付ファイルのウイルス','メールの暗号化強度'],a:1,ex:'SPFはDNSに登録された送信許可IPリストと実際の送信元IPを照合する送信ドメイン認証。本文の署名検証はDKIM。'},
+{c:'セキュリティ',q:'SYNフラッド攻撃の説明として適切なものはどれか。',ch:['大量のICMPエコー要求を送る','TCP接続要求を大量に送り資源を枯渇させる','DNS応答を偽装する','ARPテーブルを汚染する'],a:1,ex:'SYNだけ送ってACKを返さず、サーバに半開き接続を大量に作らせるDoS攻撃。SYNクッキーなどで対策する。'},
+/* --- 無線 --- */
+{c:'無線',q:'IEEE 802.11axの通称はどれか。',ch:['Wi-Fi 4','Wi-Fi 5','Wi-Fi 6','Wi-Fi 7'],a:2,ex:'802.11ax=Wi-Fi 6。11n=Wi-Fi 4、11ac=Wi-Fi 5、11be=Wi-Fi 7。'},
+{c:'無線',q:'2.4GHz帯の特徴として適切なものはどれか。',ch:['干渉が少なく高速','障害物に強く到達距離が長いが干渉が多い','屋外利用が禁止されている','チャネル数が5GHz帯より多い'],a:1,ex:'2.4GHz帯は電子レンジやBluetoothと干渉しやすいが、波長が長く障害物を回り込みやすい。'},
+{c:'無線',q:'無線LANのCSMA/CAの動作として適切なものはどれか。',ch:['衝突を検知したら再送する','送信前にキャリア検知し、ランダム時間待って衝突を回避する','トークンを持つ端末だけが送信する','常に全二重で通信する'],a:1,ex:'無線では衝突検知が困難なため、送信前の待機（バックオフ）で衝突を回避するCSMA/CAを使う。有線のCSMA/CDとの違いに注意。'},
+{c:'無線',q:'2.4GHz帯で互いに干渉しないチャネルの組み合わせはどれか。',ch:['1・2・3','1・6・11','2・4・6','5・10・14'],a:1,ex:'各チャネルは約22MHz幅を占有するため、5チャネル以上離れた1・6・11の組み合わせが定番。'},
+{c:'無線',q:'SSIDステルス機能の説明として適切なものはどれか。',ch:['通信を暗号化する','ビーコンでSSIDを通知しない','MACアドレスを隠す','電波出力を下げる'],a:1,ex:'APがビーコンにSSIDを含めない機能。ただしプローブ応答等から知られ得るため、セキュリティ効果は限定的。'},
+{c:'無線',q:'チャネルボンディングの目的はどれか。',ch:['干渉の低減','複数チャネルを束ねた高速化','省電力化','認証の強化'],a:1,ex:'隣接チャネルを束ねて帯域幅を40/80/160MHzに広げ、スループットを向上させる。'},
+{c:'無線',q:'WPA2/WPA3エンタープライズモードで使用される認証の仕組みはどれか。',ch:['事前共有鍵（PSK）','IEEE 802.1XとRADIUS','WEPキー','MACアドレスフィルタリングのみ'],a:1,ex:'エンタープライズモードは802.1X（EAP）でユーザごとに認証し、認証サーバにRADIUSを用いる。'},
+{c:'無線',q:'無線LANローミングの説明として適切なものはどれか。',ch:['異なるSSID間を自動で切り替える','同一SSIDのAP間を移動しながら通信を継続する','電波の届かない場所で通信する','APを介さず端末同士で直接通信する'],a:1,ex:'同一SSID・同一セキュリティ設定のAP間で接続を切り替えて通信を維持する。端末間直接通信はアドホックモード。'},
+/* --- 設計・運用 --- */
+{c:'設計・運用',q:'SNMPで機器から管理サーバへ非同期にイベントを通知するメッセージはどれか。',ch:['GetRequest','SetRequest','Trap','GetNextRequest'],a:2,ex:'Trapはエージェント側から自発的に送る通知。Get/Setはマネージャからのポーリング操作。'},
+{c:'設計・運用',q:'NTPの目的はどれか。',ch:['名前解決','時刻同期','経路制御','ファイル転送'],a:1,ex:'NTPは階層構造（stratum）でサーバから正確な時刻を取得し、ログ解析等に不可欠な時刻同期を行う。'},
+{c:'設計・運用',q:'各機器のログをネットワーク経由で一元収集する仕組みはどれか。',ch:['syslog','SNMP Get','NetFlow','telnet'],a:0,ex:'syslogはファシリティとシビアリティを付けてログをsyslogサーバへ転送する標準的な仕組み。'},
+{c:'設計・運用',q:'QoSの優先制御でIPヘッダ中の優先度指定に使われるフィールドはどれか。',ch:['TTL','DSCP','チェックサム','識別子'],a:1,ex:'DSCP（ToSフィールドの上位6ビット）でクラス分けし、ルータが優先転送や帯域制御を行う。'},
+{c:'設計・運用',q:'NAPT（IPマスカレード）の説明として適切なものはどれか。',ch:['IPアドレスを1対1で変換する','複数のプライベートIPを1つのグローバルIPで共有し、ポート番号で識別する','MACアドレスを変換する','ドメイン名をIPアドレスに変換する'],a:1,ex:'NAPTはIPアドレス＋ポート番号を変換し、1つのグローバルIPで多数の端末が同時に外部通信できる。1対1変換はNAT。'},
+{c:'設計・運用',q:'DHCPリレーエージェントが必要になるのはどのような場合か。',ch:['DHCPサーバと端末が同一セグメントにある場合','DHCPサーバが別セグメントにある場合','固定IPを使う場合','IPv6を使う場合'],a:1,ex:'DHCP DISCOVERはブロードキャストでルータを越えられないため、リレーエージェントがユニキャストでサーバへ中継する。'},
+{c:'設計・運用',q:'SDNの特徴として適切なものはどれか。',ch:['制御プレーンとデータプレーンを分離し、ソフトウェアで集中制御する','すべての機器を手動で設定する','物理配線を自動で変更する','暗号化を必須とする'],a:0,ex:'SDNはコントローラが経路制御（制御プレーン）を集中管理し、スイッチは転送（データプレーン）に専念する。OpenFlowが代表例。'},
+{c:'設計・運用',q:'サーバ負荷分散装置（LB）のヘルスチェックの目的はどれか。',ch:['サーバの時刻を同期する','障害サーバを検知して振り分け対象から外す','通信を暗号化する','ログを収集する'],a:1,ex:'定期的な死活監視（L3/L4/L7チェック）で異常サーバを検出し、正常なサーバだけにトラフィックを振り分ける。'}
+];
+function nqData(){ if(!store.nq) store.nq={log:{},days:{}}; if(!store.nq.log) store.nq.log={}; if(!store.nq.days) store.nq.days={}; return store.nq; }
+function nqShuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function nqWeakIds(){ const d=nqData(); return NQ.map((q,i)=>i).filter(i=>{ const l=d.log[i]; return l&&l.w>0&&l.w>=l.c; }); }
+function nqStreak(){ const d=nqData(); let s=0,i=0; if(!d.days[today()]) i=1; for(;;i++){ if(d.days[dateOffset(-i)]) s++; else break; } return s; }
+function nqRecord(qi,ok){
+  const d=nqData();
+  const l=d.log[qi]||{c:0,w:0}; ok?l.c++:l.w++; l.last=today(); d.log[qi]=l;
+  const day=d.days[today()]||{n:0,ok:0}; day.n++; if(ok)day.ok++; d.days[today()]=day;
+  save(store);
+}
+
+let qz=null;
+function qzSet(html,bind){ const s=stack[stack.length-1]; if(!s)return; s.html=html; s.bind=bind; renderTop(); }
+function startQuiz(cat,n,reviewOnly){
+  let pool=NQ.map((q,i)=>i);
+  if(reviewOnly) pool=nqWeakIds();
+  else if(cat&&cat!=='all') pool=pool.filter(i=>NQ[i].c===cat);
+  if(!pool.length){ toast(reviewOnly?'苦手な問題はありません 🎉':'対象の問題がありません'); return; }
+  nqShuffle(pool);
+  qz={qs:pool.slice(0,n), i:0, ok:0, cat, review:reviewOnly};
+  push('ネスペ一問一答','',null);
+  qzQuestion();
+}
+function qzQuestion(){
+  const qi=qz.qs[qz.i], q=NQ[qi];
+  const cc=(NQ_CATS.find(x=>x[0]===q.c)||['','#3b6ef5'])[1];
+  const order=nqShuffle([0,1,2,3]);
+  qzSet(
+    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">`+
+      `<span style="font-size:11px;font-weight:800;color:${cc};background:${cc}18;border:1px solid ${cc}44;padding:4px 10px;border-radius:12px;">${esc(q.c)}</span>`+
+      `<span style="font-size:11px;color:var(--sub);font-weight:700;margin-left:auto;">${qz.i+1} / ${qz.qs.length} 問</span></div>`+
+    `<div class="card"><div style="font-size:14px;font-weight:700;line-height:1.7;">${esc(q.q)}</div></div>`+
+    order.map(o=>`<button class="savebtn nqc" data-o="${o}" style="background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:600;text-align:left;font-size:13px;line-height:1.5;margin-bottom:9px;">${esc(q.ch[o])}</button>`).join('')+
+    `<div id="nqFb"></div>`,
+    ()=>{
+      document.querySelectorAll('.nqc').forEach(b=>b.onclick=()=>{
+        const sel=+b.dataset.o, ok=sel===q.a;
+        nqRecord(qi,ok); if(ok)qz.ok++;
+        document.querySelectorAll('.nqc').forEach(x=>{
+          x.disabled=true; const o=+x.dataset.o;
+          if(o===q.a){ x.style.background='#19c37d'; x.style.color='#fff'; x.style.borderColor='#19c37d'; }
+          else if(o===sel){ x.style.background='#ff5d8f'; x.style.color='#fff'; x.style.borderColor='#ff5d8f'; }
+          else x.style.opacity='.55';
+        });
+        $('#nqFb').innerHTML=
+          `<div class="card" style="background:${ok?'var(--tint-green)':'var(--tint-pink)'};">`+
+          `<h3 style="color:${ok?'#15a06a':'#e0447a'};">${ok?'⭕ 正解！':'❌ 不正解…'}</h3>`+
+          `<div style="font-size:12px;color:var(--t1);line-height:1.75;">${esc(q.ex)}</div></div>`+
+          `<button class="savebtn" id="nqNext">${qz.i+1<qz.qs.length?'次の問題へ →':'結果を見る 🏁'}</button>`;
+        $('#nqNext').onclick=()=>{ qz.i++; qz.i<qz.qs.length?qzQuestion():qzResult(); };
+        DB.scrollTop=DB.scrollHeight;
+      });
+    });
+}
+function qzResult(){
+  const n=qz.qs.length, ok=qz.ok, r=Math.round(ok/n*100);
+  const msg=r===100?'全問正解！素晴らしい 🎉':r>=80?'いい調子！合格圏です 💪':r>=50?'あと少し。解説を読み返そう 📖':'苦手を発見できたのが収穫。復習で伸びる 🌱';
+  const {cat,review}=qz;
+  qzSet(
+    `<div class="dhero" style="background:linear-gradient(135deg,#7c4dff,#3b6ef5);text-align:center;">`+
+      `<div style="font-size:40px;">${r>=80?'🏆':r>=50?'📘':'🌱'}</div>`+
+      `<div class="rn" style="font-size:30px;">${ok} / ${n} 問正解</div><div class="ab">正答率 ${r}%</div></div>`+
+    `<div class="card"><div style="font-size:13px;line-height:1.7;text-align:center;font-weight:700;">${msg}</div></div>`+
+    `<button class="savebtn" id="nqAgain" style="margin-bottom:9px;">🔄 もう一度（同じ条件）</button>`+
+    `<button class="savebtn" id="nqClose" style="background:var(--chip);color:var(--ink);">閉じる</button>`,
+    ()=>{
+      $('#nqAgain').onclick=()=>{ closeDetail(); startQuiz(cat,n,review); };
+      $('#nqClose').onclick=()=>{ closeDetail(); };
+    });
+  renderStudy(); updateHome();
+}
+function quizSetup(){
+  let cat='all', num=5;
+  const cats=[['all','🌐 全分野']].concat(NQ_CATS.map(c=>[c[0],c[0]]));
+  push('出題設定',
+    `<div class="field"><label>分野</label><div class="typesel" id="nqCatSel">`+
+      cats.map(c=>`<span class="${c[0]==='all'?'on':''}" data-k="${c[0]}">${c[1]}</span>`).join('')+`</div></div>`+
+    `<div class="field"><label>問題数</label><div class="typesel" id="nqNumSel">`+
+      [5,10,20].map(x=>`<span class="${x===5?'on':''}" data-k="${x}">${x}問</span>`).join('')+`</div></div>`+
+    `<button class="savebtn" id="nqGo">スタート 🚀</button>`+
+    `<div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin-top:12px;">間違えた問題は「苦手だけ復習」に自動で溜まります</div>`,
+    ()=>{
+      document.querySelectorAll('#nqCatSel span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#nqCatSel span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); cat=s.dataset.k; });
+      document.querySelectorAll('#nqNumSel span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#nqNumSel span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); num=+s.dataset.k; });
+      $('#nqGo').onclick=()=>{ popN(1); startQuiz(cat,num,false); };
+    });
+}
+function renderStudy(){
+  if(!$('#nqTotal')) return;
+  const d=nqData();
+  let tot=0, ok=0;
+  Object.values(d.days).forEach(x=>{ tot+=x.n; ok+=x.ok; });
+  $('#nqTotal').textContent=tot;
+  $('#nqRate').textContent=tot?Math.round(ok/tot*100)+'%':'-%';
+  $('#nqStreak').textContent=nqStreak();
+  const td=d.days[today()];
+  $('#nqChipToday').textContent=`今日 ${td?td.n:0}問`;
+  $('#nqChipBank').textContent=`収録 ${NQ.length}問`;
+  const wn=nqWeakIds().length;
+  $('#nqWeakN').textContent=wn?`（${wn}問）`:'（なし 🎉）';
+  $('#nqCatList').innerHTML=NQ_CATS.map(([c,col])=>{
+    let ct=0, co=0;
+    NQ.forEach((q,i)=>{ if(q.c===c){ const l=d.log[i]; if(l){ ct+=l.c+l.w; co+=l.c; } } });
+    const r=ct?Math.round(co/ct*100):0;
+    return `<div class="pbrow"><span class="n" style="width:86px;">${esc(c)}</span><div class="track"><div class="fill" style="width:${r}%;background:${col}"></div></div><span class="v">${ct?r+'%':'-'}</span></div>`;
+  }).join('');
+}
+$('#nqStartCard').onclick=()=>quizSetup();
+$('#nqReviewBtn').onclick=()=>startQuiz(null,10,true);
 
 /* ========== テーマ ========== */
 function applyTheme(){
@@ -1019,13 +1390,86 @@ window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); defPrompt
   const b=$('#installBtn'); if(b){ b.style.display='block'; b.onclick=()=>defPrompt&&defPrompt.prompt(); } });
 window.addEventListener('appinstalled',()=>{ const c=$('#installCard'); if(c) c.style.display='none'; toast('インストールしました 🎉'); });
 
+/* ========== 初回セットアップウィザード ========== */
+const HB_TPL=[
+  {n:'🌱 シンプル', d:'まずは3つから。迷ったらこれ', list:['睡眠を7時間とる','15分体を動かす','寝る前に1日を振り返る']},
+  {n:'⚖️ スタンダード', d:'健康・学び・人のバランス型（5原則）', list:['睡眠を7時間とる','15分体を動かす','30分学習する','家族・大切な人との時間をとる','寝る前に1日を振り返る']},
+  {n:'🔥 しっかり', d:'本気で自分を変えたい人向け（7原則）', list:['睡眠を7時間とる','15分体を動かす','30分学習する','家族・大切な人との時間をとる','「後でやる」と思ったことはすぐやる','学んだことをアウトプットする','寝る前に1日を振り返る']}
+];
+let onbStep=0, onbSel=1;
+const onbSteps=()=>`<div class="osteps">${[0,1,2].map(i=>`<i class="${i<=onbStep?'on':''}"></i>`).join('')}</div>`;
+function renderOnb(){
+  const B=$('#onbBody');
+  if(onbStep===0){
+    B.innerHTML=onbSteps()+
+      `<div style="font-size:44px;margin-bottom:10px;">⭐</div>`+
+      `<div class="obig">なりたい自分へ、<br>毎日を積み上げる。</div>`+
+      `<div class="osub">目標の設計図（マンダラ・年表）、毎日の習慣チェック、AI専門家チームへの相談まで。あなたの自己実現をこれ1つで伴走します。</div>`+
+      `<div class="ofeat"><span class="fe">🗺️</span><div>人生の設計図<div class="fs">長期年表と9マンダラで方向を見失わない</div></div></div>`+
+      `<div class="ofeat"><span class="fe">✅</span><div>毎日の積み上げ<div class="fs">習慣チェック・連続記録・ヒートマップ</div></div></div>`+
+      `<div class="ofeat"><span class="fe">🤖</span><div>AI専門家チーム<div class="fs">あなたの実データ入りで相談プロンプトを自動生成</div></div></div>`+
+      `<div class="ofeat"><span class="fe">🔒</span><div>データはあなたの端末に<div class="fs">サーバー送信なし。バックアップも自由</div></div></div>`+
+      `<button class="savebtn" id="oNext" style="margin-top:14px;">はじめる</button>`+
+      `<div class="oskip" id="oRestore">バックアップから復元する</div>`+
+      `<input id="oFile" type="file" accept="application/json,.json" style="display:none;">`;
+    $('#oNext').onclick=()=>{ onbStep=1; renderOnb(); };
+    $('#oRestore').onclick=()=>$('#oFile').click();
+    $('#oFile').onchange=e=>{
+      const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+      r.onload=()=>{ try{ const data=JSON.parse(r.result); if(typeof data!=='object'||data===null) throw 0;
+        store=Object.assign({},store,data); finishOnb('おかえりなさい ✨ 復元しました'); }
+        catch(err){ toast('読み込み失敗：JSONを確認してください'); } };
+      r.readAsText(f);
+    };
+  } else if(onbStep===1){
+    const p=conf('profile');
+    B.innerHTML=onbSteps()+
+      `<div class="obig">お名前を教えてください</div>`+
+      `<div class="osub">ホーム画面のあいさつと、AI相談プロンプトに使われます。</div>`+
+      fld('oName','名前（ニックネームOK）',p.name==='あなた'?'':p.name,false,'例）まじん')+
+      fld('oSub','今年のテーマ（任意・あとで変更可）',p.sub==='マイプラン'?'':p.sub,false,'例）2026「発信する年」')+
+      `<button class="savebtn" id="oNext">次へ</button>`+
+      `<div class="oskip" id="oBack">‹ 戻る</div>`;
+    $('#oNext').onclick=()=>{
+      const name=$('#oName').value.trim();
+      if(!name){ toast('お名前を入力してください'); return; }
+      setConf('profile',Object.assign({},DEF.profile,conf('profile'),{name, sub:$('#oSub').value.trim()||'マイプラン'}));
+      onbStep=2; renderOnb();
+    };
+    $('#oBack').onclick=()=>{ onbStep=0; renderOnb(); };
+  } else {
+    B.innerHTML=onbSteps()+
+      `<div class="obig">毎日の行動原則を選ぶ</div>`+
+      `<div class="osub">毎日チェックする習慣のセットです。あとから自由に追加・編集できます。</div>`+
+      HB_TPL.map((t,i)=>`<div class="otpl ${i===onbSel?'on':''}" data-i="${i}"><div class="tn">${t.n}</div><div class="td">${t.list.join(' / ')}</div></div>`).join('')+
+      `<button class="savebtn" id="oDone" style="margin-top:8px;">この内容ではじめる 🚀</button>`+
+      `<div class="oskip" id="oSkip">あとで自分で設定する</div>`;
+    document.querySelectorAll('.otpl').forEach(c=>c.onclick=()=>{ onbSel=+c.dataset.i;
+      document.querySelectorAll('.otpl').forEach(x=>x.classList.remove('on')); c.classList.add('on'); });
+    $('#oDone').onclick=()=>{ setConf('habits',HB_TPL[onbSel].list.map(t=>({id:uid('h'),t}))); finishOnb('セットアップ完了 ✨ ようこそ！'); };
+    $('#oSkip').onclick=()=>finishOnb('セットアップ完了 ✨');
+  }
+  $('#onbBody').scrollTop=0;
+}
+function finishOnb(msg){
+  store.setup=1; save(store);
+  $('#onb').classList.remove('show');
+  renderAll(); applyTheme(); toast(msg||'ようこそ ✨');
+}
+function maybeOnb(){
+  if(store.setup) return;
+  if(Object.keys(store).length>0){ store.setup=1; save(store); return; } // 既存ユーザーはスキップ
+  onbStep=0; onbSel=1; $('#onb').classList.add('show'); renderOnb();
+}
+
 /* ========== 初期化 ========== */
 function renderAll(){
   renderHome(); renderPlan(); renderMandala(); renderTeam(); renderHabits();
-  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); updateHome();
+  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderReview(); renderMonth(); renderStudy(); updateHome();
 }
 $('#dDate').value=today();
 $('#mDate').value=today();
+maybeOnb(); // renderAllより先（初回判定がデフォルト保存で壊れないように）
 renderAll();
 applyTheme();
 </script>
