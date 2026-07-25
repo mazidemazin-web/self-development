@@ -291,8 +291,8 @@
   <!-- ===== PLAN ===== -->
   <div class="body pageview" id="p-plan">
     <div class="navtitle">マイプラン</div>
-    <div class="navsub">年表・9マンダラ・月次プラン ✏️</div>
-    <div class="miniseg"><div class="on" data-seg="tl">年表</div><div data-seg="md">9マンダラ</div><div data-seg="mo">月次</div></div>
+    <div class="navsub">理念・年表・9マンダラ・月次 ✏️</div>
+    <div class="miniseg"><div class="on" data-seg="tl">年表</div><div data-seg="md">9マンダラ</div><div data-seg="mo">月次</div><div data-seg="ms">理念</div></div>
     <div id="seg-tl">
       <div class="tl" id="tlList"></div>
     </div>
@@ -302,6 +302,12 @@
     </div>
     <div id="seg-mo" style="display:none;">
       <div id="moView"></div>
+    </div>
+    <div id="seg-ms" style="display:none;">
+      <div style="font-size:11px;color:var(--sub);margin:0 2px 10px;">自分との約束・タップで詳細／編集 ✏️</div>
+      <div class="card addbtn" style="background:var(--tint-blue);" id="addMsBtn"><h3 style="color:#3b6ef5;margin:0;">＋ 項目を追加</h3></div>
+      <div class="card" style="padding:6px 14px;"><div id="msList"></div></div>
+      <div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:2px 0 4px;">昔の原則も今の自分に合わせて更新していこう</div>
     </div>
   </div>
 
@@ -329,43 +335,33 @@
     </div>
   </div>
 
-  <!-- ===== FAMILY ===== -->
+  <!-- ===== LIFELOG (家族 + 日記) ===== -->
   <div class="body pageview" id="p-family">
-    <div class="navtitle">家族・人生の記録</div>
-    <div class="navsub">大切な瞬間を記録しよう ❤️</div>
-    <div class="babychip" id="babyChip" style="display:none;"><div class="em">👶</div><div><div class="bt" id="babyAge"></div><div class="bs" id="babyMeta"></div></div></div>
-    <div class="card addbtn" style="background:var(--tint-pink);" id="addRecBtn"><h3 style="color:#ff5d8f;margin:0;">＋ 記録を追加</h3></div>
-    <div class="card"><h3>最近の記録</h3><div id="recList"></div></div>
-  </div>
-
-  <!-- ===== DIARY ===== -->
-  <div class="body pageview" id="p-diary">
-    <div class="navtitle">日記</div>
-    <div class="navsub">書いて保存 → コピー/DLでClaudeへ記録 📔</div>
-    <div class="card">
-      <h3>今日の日記</h3>
-      <div class="field" style="margin-bottom:8px;"><label>日付</label><input id="dDate" type="date"></div>
-      <div class="field" style="margin-bottom:8px;"><textarea id="dText" style="height:120px;" placeholder="今日あったこと・感じたこと・明日へのメモ…"></textarea></div>
-      <button class="savebtn" id="dSave">保存する</button>
+    <div class="navtitle">ライフログ</div>
+    <div class="navsub">家族の記録と日記 📖</div>
+    <div class="miniseg"><div class="on" data-lseg="fam">家族の記録</div><div data-lseg="diary">日記</div></div>
+    <div id="lseg-fam">
+      <div class="babychip" id="babyChip" style="display:none;"><div class="em">👶</div><div><div class="bt" id="babyAge"></div><div class="bs" id="babyMeta"></div></div></div>
+      <div class="card addbtn" style="background:var(--tint-pink);" id="addRecBtn"><h3 style="color:#ff5d8f;margin:0;">＋ 記録を追加</h3></div>
+      <div class="card"><h3>最近の記録</h3><div id="recList"></div></div>
     </div>
-    <div class="card" style="background:var(--tint-green);">
-      <h3 style="color:#15a06a;">Claude Code に渡す</h3>
-      <div style="font-size:11px;color:var(--t2);line-height:1.55;margin-bottom:10px;">下のボタンで日記をMarkdownにまとめて、コピーまたはダウンロードできます。チャットに貼るかフォルダに置けば、私が <b>diary.md</b> に追記して保管します。</div>
-      <div style="display:flex;gap:8px;">
-        <button class="savebtn" id="dCopy" style="background:#19c37d;">📋 コピー</button>
-        <button class="savebtn" id="dDl" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff);">⬇ .md DL</button>
+    <div id="lseg-diary" style="display:none;">
+      <div class="card">
+        <h3>今日の日記</h3>
+        <div class="field" style="margin-bottom:8px;"><label>日付</label><input id="dDate" type="date"></div>
+        <div class="field" style="margin-bottom:8px;"><textarea id="dText" style="height:120px;" placeholder="今日あったこと・感じたこと・明日へのメモ…"></textarea></div>
+        <button class="savebtn" id="dSave">保存する</button>
       </div>
+      <div class="card" style="background:var(--tint-green);">
+        <h3 style="color:#15a06a;">Claude Code に渡す</h3>
+        <div style="font-size:11px;color:var(--t2);line-height:1.55;margin-bottom:10px;">下のボタンで日記をMarkdownにまとめて、コピーまたはダウンロードできます。チャットに貼るかフォルダに置けば、私が <b>diary.md</b> に追記して保管します。</div>
+        <div style="display:flex;gap:8px;">
+          <button class="savebtn" id="dCopy" style="background:#19c37d;">📋 コピー</button>
+          <button class="savebtn" id="dDl" style="background:linear-gradient(135deg,#3b6ef5,#7c4dff);">⬇ .md DL</button>
+        </div>
+      </div>
+      <div class="card"><h3>これまでの日記</h3><div id="diaryList"></div></div>
     </div>
-    <div class="card"><h3>これまでの日記</h3><div id="diaryList"></div></div>
-  </div>
-
-  <!-- ===== MISSION ===== -->
-  <div class="body pageview" id="p-mission">
-    <div class="navtitle">ミッションステート</div>
-    <div class="navsub">自分との約束・タップで詳細／編集 ✏️</div>
-    <div class="card addbtn" style="background:var(--tint-blue);" id="addMsBtn"><h3 style="color:#3b6ef5;margin:0;">＋ 項目を追加</h3></div>
-    <div class="card" style="padding:6px 14px;"><div id="msList"></div></div>
-    <div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:2px 0 4px;">昔の原則も今の自分に合わせて更新していこう</div>
   </div>
 
   <!-- ===== STUDY (ネスペ) ===== -->
@@ -408,9 +404,7 @@
     <div class="tab" data-p="team"><div class="ti">🧑‍🤝‍🧑</div>チーム</div>
     <div class="tab" data-p="habit"><div class="ti">✅</div>習慣</div>
     <div class="tab" data-p="study"><div class="ti">📘</div>学習</div>
-    <div class="tab" data-p="family"><div class="ti">❤️</div>家族</div>
-    <div class="tab" data-p="diary"><div class="ti">📔</div>日記</div>
-    <div class="tab" data-p="mission"><div class="ti">📜</div>理念</div>
+    <div class="tab" data-p="family"><div class="ti">📖</div>ライフログ</div>
   </div>
 </div>
 
@@ -521,7 +515,7 @@ function renderPillars(){
 $('#focusCard').onclick=()=>editFocus();
 $('#stratCard').onclick=()=>editStrategy();
 $('#goHabit').onclick=()=>switchTab('habit');
-$('#goDiary').onclick=()=>switchTab('diary');
+$('#goDiary').onclick=()=>{ switchTab('family'); showLog('diary'); };
 
 /* ========== プラン（年表＋マンダラ） ========== */
 function renderPlan(){
@@ -544,9 +538,19 @@ function showSeg(seg){
   $('#seg-tl').style.display=seg==='tl'?'block':'none';
   $('#seg-md').style.display=seg==='md'?'block':'none';
   $('#seg-mo').style.display=seg==='mo'?'block':'none';
+  $('#seg-ms').style.display=seg==='ms'?'block':'none';
   if(seg==='mo') renderMonth();
+  if(seg==='ms') renderMission();
 }
 document.querySelectorAll('#p-plan .miniseg div').forEach(s=>s.onclick=()=>showSeg(s.dataset.seg));
+
+/* ライフログ（家族／日記）のセグメント切替 */
+function showLog(seg){
+  document.querySelectorAll('#p-family .miniseg div').forEach(x=>x.classList.toggle('on',x.dataset.lseg===seg));
+  $('#lseg-fam').style.display=seg==='fam'?'block':'none';
+  $('#lseg-diary').style.display=seg==='diary'?'block':'none';
+}
+document.querySelectorAll('#p-family .miniseg div').forEach(s=>s.onclick=()=>showLog(s.dataset.lseg));
 
 const MAND_ORDER=[0,1,2,3,-1,4,5,6,7];
 function renderMandala(){
@@ -838,7 +842,7 @@ function openDiary(id){
     `<div class="card addbtn" style="background:var(--tint-blue);" id="editDi"><h3 style="color:#3b6ef5;margin:0;">✏️ 編集する</h3></div>`+
     `<div class="delbtn" id="delDi">この日記を削除</div>`,
     ()=>{
-      $('#editDi').onclick=()=>{ $('#dDate').value=e.date; $('#dText').value=e.text; closeDetail(); switchTab('diary'); $('#dText').focus(); toast('上の欄で編集 → 保存で上書き'); };
+      $('#editDi').onclick=()=>{ $('#dDate').value=e.date; $('#dText').value=e.text; closeDetail(); switchTab('family'); showLog('diary'); $('#dText').focus(); toast('上の欄で編集 → 保存で上書き'); };
       $('#delDi').onclick=()=>{ saveDiary(getDiary().filter(x=>x.id!==id)); renderDiary(); closeDetail(); toast('削除しました'); };
     });
 }
@@ -1046,7 +1050,12 @@ function updateHome(){
   if(totalLoggedDays()>=3 && (!lb||lbDays>=14))
     a+=`<div class="hrow" data-go="bk" style="cursor:pointer;"><span class="hnum" style="background:#7c4dff;">💾</span><div class="t" style="color:#7c4dff;">${lb?`バックアップから${lbDays}日経過`:'バックアップがまだありません'} → タップで書き出し</div></div>`;
   $('#alertBox').innerHTML=a;
-  document.querySelectorAll('#alertBox [data-go]').forEach(el=>el.onclick=()=>{ el.dataset.go==='bk'?$('#bkExport').click():switchTab(el.dataset.go); });
+  document.querySelectorAll('#alertBox [data-go]').forEach(el=>el.onclick=()=>{
+    const g=el.dataset.go;
+    if(g==='bk') $('#bkExport').click();
+    else if(g==='diary'){ switchTab('family'); showLog('diary'); }
+    else switchTab(g);
+  });
 }
 
 /* ========== 設定 ========== */
