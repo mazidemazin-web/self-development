@@ -155,6 +155,12 @@
   .typesel span.on{background:var(--pink); color:#fff; border-color:var(--pink);}
   .savebtn{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; text-align:center; border-radius:14px; padding:15px; font-size:14px; font-weight:800; cursor:pointer; border:none; width:100%;}
   .addbtn{cursor:pointer;}
+  /* クイック体重記録 */
+  .wqrow{display:flex; align-items:center; justify-content:center; gap:14px; margin:6px 0 14px;}
+  .wqbtn{width:52px; height:52px; flex:none; border:none; border-radius:50%; background:var(--chip); color:var(--accent); font-size:28px; font-weight:800; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; user-select:none; -webkit-tap-highlight-color:transparent; transition:transform .08s;}
+  .wqbtn:active{transform:scale(.9);}
+  .wqval{width:118px; text-align:center; background:transparent; border:none; border-bottom:2px solid var(--line); color:var(--ink); font-size:38px; font-weight:800; padding:2px 0; outline:none; font-family:inherit;}
+  .wqunit{font-size:17px; font-weight:700; color:var(--sub); margin-left:2px;}
   .delbtn{font-size:11px; color:#e25; text-align:center; margin-top:12px; cursor:pointer;}
   .empty{text-align:center; color:#aeb4c0; font-size:12px; padding:18px 0;}
   .toast{position:absolute; bottom:110px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(20,25,35,.92); color:#fff; padding:11px 20px; border-radius:22px; font-size:12.5px; opacity:0; transition:.3s; z-index:60; pointer-events:none;}
@@ -213,6 +219,19 @@
       <div class="hrow" id="goHabit"><span class="hnum" style="background:#19c37d;">✅</span><div class="t">習慣チェック</div><div id="stHabit" style="font-weight:700;color:#19c37d;">0/7</div></div>
       <div class="hrow" id="goDiary"><span class="hnum" style="background:#3b6ef5;">📔</span><div class="t">日記</div><div id="stDiary" style="font-weight:700;">未記入</div></div>
       <div id="alertBox"></div>
+    </div>
+    <div class="card" id="weightQuickCard">
+      <h3>体重をサッと記録 ⚖️</h3>
+      <div id="wqLatest" style="font-size:11px;color:var(--sub);margin:2px 0 4px;"></div>
+      <div class="wqrow">
+        <button class="wqbtn" id="wqMinus" type="button" aria-label="0.1減らす">−</button>
+        <div style="display:flex;align-items:baseline;">
+          <input class="wqval" id="wqVal" type="number" step="0.1" inputmode="decimal" placeholder="--.-">
+          <span class="wqunit">kg</span>
+        </div>
+        <button class="wqbtn" id="wqPlus" type="button" aria-label="0.1増やす">＋</button>
+      </div>
+      <button class="savebtn" id="wqSave">今日の体重を記録する</button>
     </div>
     <div class="card">
       <h3>総合進捗</h3>
@@ -457,6 +476,7 @@ function switchTab(p){
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.p===p));
   document.querySelectorAll('.pageview').forEach(v=>v.classList.remove('show'));
   $('#p-'+p).classList.add('show'); closeDetail();
+  if(p==='home' && typeof renderWeightQuick==='function') renderWeightQuick();
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.p));
 
@@ -947,8 +967,49 @@ $('#mAdd').onclick=()=>{
   if(isNaN(v)){ toast('数値を入力してください'); return; }
   store.metrics=store.metrics||{}; const arr=store.metrics[mCur]||[]; const ex=arr.find(x=>x.d===d);
   if(ex) ex.v=v; else arr.push({d,v}); store.metrics[mCur]=arr; save(store); $('#mVal').value=''; renderMetric();
+  if(mCur==='weight' && typeof renderWeightQuick==='function') renderWeightQuick();
   toast(`${cfg.n}を記録しました 📈`);
 };
+
+/* ========== 体重をサッと記録（前回値デフォルト） ========== */
+function lastWeight(){
+  const arr=getMetric('weight').slice().sort((a,b)=>a.d.localeCompare(b.d));
+  return arr.length?arr[arr.length-1]:null;
+}
+function renderWeightQuick(){
+  const inp=$('#wqVal'); if(!inp) return;
+  const last=lastWeight();
+  // 未入力(フォーカス外)のときだけ前回値をデフォルト表示
+  if(document.activeElement!==inp) inp.value = last? last.v : '';
+  const todays=getMetric('weight').find(x=>x.d===today());
+  const info=$('#wqLatest');
+  if(todays) info.innerHTML=`今日は <b>${todays.v}kg</b> で記録済み ✓（上書きできます）`;
+  else if(last){
+    const diffDays=Math.round((new Date(today())-new Date(last.d))/86400000);
+    info.textContent=`前回：${last.v}kg（${fmtDate(last.d)}・${diffDays<=0?'今日':diffDays+'日前'}）`;
+  } else info.textContent='初回の体重を入力して記録しましょう';
+}
+function stepWeight(delta){
+  const inp=$('#wqVal');
+  const base=parseFloat(inp.value); const last=lastWeight();
+  const cur=isNaN(base)?(last?last.v:60):base;
+  inp.value=(Math.round((cur+delta)*10)/10).toFixed(1);
+}
+if($('#wqMinus')){
+  $('#wqMinus').onclick=()=>stepWeight(-0.1);
+  $('#wqPlus').onclick=()=>stepWeight(0.1);
+  $('#wqSave').onclick=()=>{
+    const v=parseFloat($('#wqVal').value);
+    if(isNaN(v)||v<=0){ toast('体重を入力してください'); return; }
+    const d=today();
+    store.metrics=store.metrics||{}; const arr=store.metrics.weight||[];
+    const ex=arr.find(x=>x.d===d); if(ex) ex.v=v; else arr.push({d,v});
+    store.metrics.weight=arr; save(store);
+    $('#wqVal').blur();
+    renderWeightQuick(); if(typeof renderMSeg==='function' && mCur==='weight') renderMetric();
+    toast(`体重 ${v}kg を記録しました ⚖️`);
+  };
+}
 
 /* ========== バックアップ ========== */
 $('#bkExport').onclick=()=>{
@@ -1465,7 +1526,7 @@ function maybeOnb(){
 /* ========== 初期化 ========== */
 function renderAll(){
   renderHome(); renderPlan(); renderMandala(); renderTeam(); renderHabits();
-  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderReview(); renderMonth(); renderStudy(); updateHome();
+  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderWeightQuick(); renderReview(); renderMonth(); renderStudy(); updateHome();
 }
 $('#dDate').value=today();
 $('#mDate').value=today();
