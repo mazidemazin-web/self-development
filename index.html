@@ -208,6 +208,11 @@
   <div class="body pageview show" id="p-home">
     <div class="navtitle" style="display:flex;align-items:center;justify-content:space-between;"><span><span id="greet">こんにちは</span>、<span id="uname">あなた</span>さん</span><span style="display:flex;gap:8px;"><span class="themebtn" id="setBtn" title="設定">⚙️</span><span class="themebtn" id="themeBtn" title="ダーク/ライト切替">🌙</span></span></div>
     <div class="navsub" id="homesub"></div>
+    <div class="card" id="dashCard">
+      <h3>今日のダッシュボード <span id="streakBadge" style="float:right;color:#ff7a00;font-weight:800;">🔥0日</span></h3>
+      <div id="dashStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:2px 0 4px;"></div>
+      <div id="alertBox"></div>
+    </div>
     <div class="focus" id="focusCard">
       <div class="k">TODAY'S FOCUS</div>
       <div class="big" id="focusBig"></div>
@@ -217,12 +222,6 @@
       <h3 id="stratTitle"></h3>
       <div id="stratBody" style="font-size:12px;color:var(--t1);line-height:1.75;white-space:pre-wrap;"></div>
       <div style="margin-top:9px;font-size:10px;color:var(--sub);">タップで編集 ✏️</div>
-    </div>
-    <div class="card" id="todayStatusCard">
-      <h3>今日の記録 <span id="streakBadge" style="float:right;color:#ff7a00;font-weight:800;">🔥0日</span></h3>
-      <div class="hrow" id="goHabit"><span class="hnum" style="background:#19c37d;">✅</span><div class="t">習慣チェック</div><div id="stHabit" style="font-weight:700;color:#19c37d;">0/7</div></div>
-      <div class="hrow" id="goDiary"><span class="hnum" style="background:#3b6ef5;">📔</span><div class="t">日記</div><div id="stDiary" style="font-weight:700;">未記入</div></div>
-      <div id="alertBox"></div>
     </div>
     <div class="card" id="weightQuickCard">
       <h3>体重をサッと記録 ⚖️</h3>
@@ -236,6 +235,7 @@
         <button class="wqbtn" id="wqPlus" type="button" aria-label="0.1増やす">＋</button>
       </div>
       <button class="savebtn" id="wqSave">今日の体重を記録する</button>
+      <div id="wqSpark" style="margin-top:12px;"></div>
     </div>
     <div class="card">
       <h3>総合進捗</h3>
@@ -290,7 +290,7 @@
       </div>
       <button class="savebtn" id="installBtn" style="display:none;margin-top:10px;">⬇ このアプリをインストール</button>
     </div>
-    <div style="text-align:center;font-size:10px;color:#aeb4c0;margin:2px 0 6px;">なりたい自分 — Life OS <span id="appVer">v2.3</span></div>
+    <div style="text-align:center;font-size:10px;color:#aeb4c0;margin:2px 0 6px;">なりたい自分 — Life OS <span id="appVer">v2.4</span></div>
   </div>
 
   <!-- ===== PLAN ===== -->
@@ -415,7 +415,7 @@
 </div>
 
 <script>
-const APP_VERSION='2.3';
+const APP_VERSION='2.4';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); }
@@ -521,8 +521,6 @@ function renderPillars(){
 }
 $('#focusCard').onclick=()=>editFocus();
 $('#stratCard').onclick=()=>editStrategy();
-$('#goHabit').onclick=()=>switchTab('habit');
-$('#goDiary').onclick=()=>{ switchTab('family'); showLog('diary'); };
 
 /* ========== プラン（年表＋マンダラ） ========== */
 function renderPlan(){
@@ -1074,6 +1072,22 @@ function renderWeightQuick(){
     head=`前回：${last.v}kg（${fmtDate(last.d)}・${diffDays<=0?'今日':diffDays+'日前'}）`;
   } else head='初回の体重を入力して記録しましょう';
   info.innerHTML=head+weightStatsHtml();
+  const sp=$('#wqSpark');
+  if(sp){
+    const recent=weightArr().slice(-14);
+    const cfg=(conf('mconf').find(x=>x.k==='weight'))||{c:'#19c37d'};
+    sp.innerHTML = recent.length>=2 ? `<div style="font-size:9.5px;color:var(--sub);margin-bottom:3px;">直近${recent.length}件の推移</div>`+sparkline(recent,cfg.c) : '';
+  }
+}
+function sparkline(data,color){
+  if(data.length<2) return '';
+  const w=300,h=44,p=4; const vs=data.map(x=>x.v); let mn=Math.min(...vs),mx=Math.max(...vs); if(mn===mx){mn-=0.5;mx+=0.5;}
+  const X=i=>p+i/(data.length-1)*(w-2*p);
+  const Y=v=>p+(1-(v-mn)/(mx-mn))*(h-2*p);
+  const line=data.map((d,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(d.v).toFixed(1)}`).join(' ');
+  const area=`M${X(0).toFixed(1)} ${h-p} `+data.map((d,i)=>`L${X(i).toFixed(1)} ${Y(d.v).toFixed(1)}`).join(' ')+` L${X(data.length-1).toFixed(1)} ${h-p} Z`;
+  const lv=data[data.length-1].v;
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;"><path d="${area}" fill="${color}1e"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(data.length-1).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="2.8" fill="${color}"/></svg>`;
 }
 function stepWeight(delta){
   const inp=$('#wqVal');
@@ -1114,15 +1128,34 @@ $('#bkImport').onchange=(e)=>{
 };
 
 /* ========== ホーム動的部 ========== */
+function dcell(dash,label,val,col){
+  return `<div data-dash="${dash}" style="background:var(--chip);border-radius:12px;padding:9px 3px;text-align:center;cursor:pointer;">`+
+    `<div style="font-size:16px;font-weight:800;color:${col};line-height:1.1;">${val}</div>`+
+    `<div style="font-size:9px;color:var(--sub);margin-top:3px;">${label}</div></div>`;
+}
 function updateHome(){
   const done=habitsDone(), tot=conf('habits').length, dHas=diaryHas(today());
-  $('#stHabit').textContent=`${done}/${tot}`;
-  $('#stDiary').textContent=dHas?'記入済み ✓':'未記入';
-  $('#stDiary').style.color=dHas?'#19c37d':'#e2682f';
-  $('#streakBadge').textContent='🔥'+habitStreak()+'日';
+  const sb=$('#streakBadge'); if(sb) sb.textContent='🔥'+habitStreak()+'日';
   const pct=avgRate(7);
-  $('#totalPct').textContent=pct+'%';
-  const c=2*Math.PI*33; $('#ringFill').style.strokeDashoffset = c*(1-pct/100);
+  const tp=$('#totalPct'); if(tp) tp.textContent=pct+'%';
+  const rf=$('#ringFill'); if(rf){ const c=2*Math.PI*33; rf.style.strokeDashoffset = c*(1-pct/100); }
+  const ds=$('#dashStats');
+  if(ds){
+    const last=lastWeight(); const ref=weightBefore(7);
+    let wv='—', wcol='#8a90a0';
+    if(last){ let arw=''; if(ref&&ref.d!==last.d){ const d=last.v-ref.v; arw=d<-0.05?' ▼':d>0.05?' ▲':''; wcol=d<-0.05?'#19c37d':d>0.05?'#e2682f':'#3b6ef5'; } wv=`${last.v}${arw}`; }
+    ds.innerHTML =
+      dcell('habit','連続', habitStreak(), '#ff7a00')+
+      dcell('habit','習慣', `${done}/${tot}`, done>=tot&&tot>0?'#19c37d':'#e2682f')+
+      dcell('weight','体重kg', wv, wcol)+
+      dcell('diary','日記', dHas?'✓':'未', dHas?'#19c37d':'#e2682f');
+    document.querySelectorAll('#dashStats [data-dash]').forEach(el=>el.onclick=()=>{
+      const g=el.dataset.dash;
+      if(g==='habit') switchTab('habit');
+      else if(g==='diary'){ switchTab('family'); showLog('diary'); }
+      else if(g==='weight'){ const wc=$('#weightQuickCard'); if(wc) wc.scrollIntoView({behavior:'smooth',block:'center'}); const wi=$('#wqVal'); if(wi) setTimeout(()=>wi.focus(),300); }
+    });
+  }
   let a='';
   if(done<tot) a+=`<div class="hrow" data-go="habit" style="cursor:pointer;"><span class="hnum" style="background:#ff9f0a;">!</span><div class="t" style="color:#e2682f;">習慣チェックが未完了（${done}/${tot}）→</div></div>`;
   if(!dHas) a+=`<div class="hrow" data-go="diary" style="cursor:pointer;"><span class="hnum" style="background:#19c37d;">!</span><div class="t" style="color:#e2682f;">今日の日記がまだ未記入 →</div></div>`;
