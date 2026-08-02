@@ -165,6 +165,10 @@
   .empty{text-align:center; color:#aeb4c0; font-size:12px; padding:18px 0;}
   .toast{position:absolute; bottom:110px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(20,25,35,.92); color:#fff; padding:11px 20px; border-radius:22px; font-size:12.5px; opacity:0; transition:.3s; z-index:60; pointer-events:none;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  /* 更新お知らせバナー */
+  .updbar{position:absolute; left:10px; right:10px; bottom:74px; z-index:70; background:linear-gradient(135deg,#3b6ef5,#7c4dff); color:#fff; border-radius:14px; padding:11px 14px; display:none; align-items:center; gap:10px; box-shadow:0 6px 18px rgba(40,60,120,.32); font-size:12.5px; font-weight:700;}
+  .updbar.show{display:flex;}
+  .updbar button{margin-left:auto; flex:none; background:#fff; color:#3b6ef5; border:none; border-radius:10px; padding:8px 13px; font-size:12px; font-weight:800; cursor:pointer;}
   input,textarea{color:var(--ink);}
   body.dark .babychip{background:linear-gradient(135deg,#3a2331,#3a2c20);}
   body.dark .babychip .bt{color:#ff9ec0;} body.dark .babychip .bs{color:#c9a08e;}
@@ -269,7 +273,8 @@
     </div>
     <div class="card" style="background:var(--tint-gray);">
       <h3>⚙ データ管理（バックアップ）</h3>
-      <div style="font-size:11px;color:var(--t3);line-height:1.55;margin-bottom:10px;">データはこの端末のブラウザ内だけに保存されます。機種変更・履歴削除で消えないよう、ときどき書き出して保管してください。</div>
+      <div style="font-size:11px;color:var(--t3);line-height:1.55;margin-bottom:8px;">データはこの端末のブラウザ内だけに保存されます。機種変更・履歴削除で消えないよう、ときどき書き出して保管してください。</div>
+      <div id="bkStatus" style="font-size:11px;font-weight:700;margin-bottom:10px;"></div>
       <div style="display:flex;gap:8px;">
         <button class="savebtn" id="bkExport" style="background:#3b6ef5;">⬇ 書き出し</button>
         <label class="savebtn" for="bkImport" style="background:#7c4dff;text-align:center;cursor:pointer;line-height:1.4;">⬆ 読み込み</label>
@@ -285,7 +290,7 @@
       </div>
       <button class="savebtn" id="installBtn" style="display:none;margin-top:10px;">⬇ このアプリをインストール</button>
     </div>
-    <div style="text-align:center;font-size:10px;color:#aeb4c0;margin:2px 0 6px;">なりたい自分 — Life OS v2.2</div>
+    <div style="text-align:center;font-size:10px;color:#aeb4c0;margin:2px 0 6px;">なりたい自分 — Life OS <span id="appVer">v2.3</span></div>
   </div>
 
   <!-- ===== PLAN ===== -->
@@ -396,6 +401,7 @@
   <div class="onb" id="onb"><div class="obody" id="onbBody"></div></div>
 
   <div class="toast" id="toast"></div>
+  <div class="updbar" id="updBar"><span>✨ 新しいバージョンがあります</span><button id="updReload">再読み込み</button></div>
 
   <!-- TABS -->
   <div class="tabbar">
@@ -409,6 +415,7 @@
 </div>
 
 <script>
+const APP_VERSION='2.3';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); }
@@ -424,7 +431,7 @@ const uid=p=>(p||'x')+Date.now()+Math.floor(Math.random()*1e4);
 const PALETTE=['#3b6ef5','#19c37d','#ff9f0a','#7c4dff','#ff5d8f','#e2682f','#15a06a','#8e44ad'];
 const TINTS=['#e7edff','#e3f9ee','#eef0ff','#fff2e0','#f0e9ff','#ffe6ef'];
 const DEF={
-  profile:{name:'あなた', sub:'マイプラン', bio:'', babyLabel:'', babyDate:''},
+  profile:{name:'あなた', sub:'マイプラン', bio:'', babyLabel:'', babyDate:'', height:'', goalWeight:''},
   focus:{big:'今日の最重要を決めよう', tags:'⚙ タップして編集'},
   strategy:{title:'🎯 今月の作戦', body:'ここに今月の方針を書きましょう。\nこのカードをタップすると編集できます。'},
   habits:[{id:'1',t:'睡眠を7時間とる'},{id:'2',t:'15分体を動かす'},{id:'3',t:'30分学習する'}],
@@ -619,11 +626,13 @@ function renderMonth(){
     }).join(''):'<div class="empty">未設定</div>')+`</div>`;
     h+=`<div class="card addbtn" style="background:var(--tint-blue);" id="moEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ この月を編集</h3></div>`;
   }
+  h+=monthReviewCard(moCur);
   $('#moView').innerHTML=h;
   $('#moPrev').onclick=()=>{ moCur=ymShift(moCur,-1); renderMonth(); };
   $('#moNext').onclick=()=>{ moCur=ymShift(moCur,1); renderMonth(); };
   const nw=$('#moNew'); if(nw) nw.onclick=()=>monthForm(moCur);
   const ed=$('#moEdit'); if(ed) ed.onclick=()=>monthForm(moCur);
+  const mr=$('#mrEdit'); if(mr) mr.onclick=()=>monthReviewForm(moCur);
   document.querySelectorAll('#moView .moitem').forEach(r=>r.onclick=()=>{
     const d=moDone(moCur); const k=r.dataset.k;
     d[k]=!d[k]; if(!d[k]) delete d[k];
@@ -648,6 +657,35 @@ function monthForm(k){
         store.months=arr; save(store); renderMonth(); closeDetail(); toast('保存しました ✓');
       };
       const del=$('#moDel'); if(del) del.onclick=()=>{ store.months=getMonths().filter(x=>x.m!==k); save(store); renderMonth(); closeDetail(); toast('削除しました'); };
+    });
+}
+/* --- 月次ふりかえり --- */
+function getMReview(k){ return (store.mreviews||{})[k]||null; }
+function monthReviewCard(k){
+  const r=getMReview(k);
+  const inner = r
+    ? `<div style="font-size:12px;color:var(--t1);line-height:1.7;">`+
+      (r.good?`<div>✨ ${esc(r.good).replace(/\n/g,'<br>')}</div>`:'')+
+      (r.issue?`<div style="margin-top:4px;">🌧 ${esc(r.issue).replace(/\n/g,'<br>')}</div>`:'')+
+      (r.next?`<div style="margin-top:4px;color:#3b6ef5;">🎯 ${esc(r.next).replace(/\n/g,'<br>')}</div>`:'')+
+      `</div><div id="mrEdit" style="margin-top:10px;font-size:12px;color:#7c4dff;font-weight:700;cursor:pointer;">✏️ 編集する</div>`
+    : `<div class="empty" style="padding:8px 0;">この月の振り返りはまだありません</div><div id="mrEdit" style="font-size:13px;color:#7c4dff;font-weight:700;cursor:pointer;text-align:center;">＋ 今月の振り返りを書く</div>`;
+  return `<div class="card"><h3>🪞 ${ymLabel(k)}のふりかえり</h3>${inner}</div>`;
+}
+function monthReviewForm(k){
+  const r=getMReview(k)||{};
+  push(`${ymLabel(k)}のふりかえり`,
+    fld('mrGood','よかったこと・できたこと ✨',r.good,true,'習慣・成果・嬉しかったこと')+
+    fld('mrIssue','課題・反省 🌧',r.issue,true,'責めずに事実だけ書く')+
+    fld('mrNext','来月の一手（1つだけ）🎯',r.next,true,'欲張らず、最も効く1つに絞る')+
+    `<button class="savebtn" id="mrSave">保存する</button>`+(getMReview(k)?`<div class="delbtn" id="mrDel">この振り返りを削除</div>`:''),
+    ()=>{
+      $('#mrSave').onclick=()=>{
+        const o={good:$('#mrGood').value.trim(), issue:$('#mrIssue').value.trim(), next:$('#mrNext').value.trim()};
+        if(!o.good&&!o.issue&&!o.next){ toast('どれか1つは書いてみましょう'); return; }
+        store.mreviews=store.mreviews||{}; store.mreviews[k]=o; save(store); renderMonth(); closeDetail(); toast('振り返りを保存しました 🪞');
+      };
+      const del=$('#mrDel'); if(del) del.onclick=()=>{ if(store.mreviews) delete store.mreviews[k]; save(store); renderMonth(); closeDetail(); toast('削除しました'); };
     });
 }
 
@@ -935,19 +973,34 @@ function renderHabitStats(){
 /* ========== 数値トレンド ========== */
 let mCur=null;
 function getMetric(k){ store.metrics=store.metrics||{}; return store.metrics[k]||[]; }
-function lineChart(data,color){
+function lineChart(data,color,opts){
+  opts=opts||{};
   if(!data.length) return '<div class="empty">まだデータがありません</div>';
-  const w=320,h=120,p=16; const vs=data.map(x=>x.v); let mn=Math.min(...vs),mx=Math.max(...vs); if(mn===mx){mn-=1;mx+=1;}
+  const w=320,h=120,p=16; const vs=data.map(x=>x.v); let mn=Math.min(...vs),mx=Math.max(...vs);
+  const goal=(opts.goal!=null&&!isNaN(opts.goal))?+opts.goal:null;
+  if(goal!=null){ mn=Math.min(mn,goal); mx=Math.max(mx,goal); }
+  if(mn===mx){mn-=1;mx+=1;}
   const X=i=>p+(data.length<2?(w-2*p)/2:i/(data.length-1)*(w-2*p));
   const Y=v=>p+(1-(v-mn)/(mx-mn))*(h-2*p);
   const line=data.map((d,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(d.v).toFixed(1)}`).join(' ');
   const area=`M${X(0).toFixed(1)} ${(h-p).toFixed(1)} `+data.map((d,i)=>`L${X(i).toFixed(1)} ${Y(d.v).toFixed(1)}`).join(' ')+` L${X(data.length-1).toFixed(1)} ${(h-p).toFixed(1)} Z`;
   const dots=data.map((d,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(d.v).toFixed(1)}" r="2.6" fill="${color}"/>`).join('');
+  let extra='';
+  if(opts.avg && data.length>=3){
+    const av=data.map((d,i)=>{ let s=0,c=0; for(let j=Math.max(0,i-6);j<=i;j++){s+=data[j].v;c++;} return s/c; });
+    const ap=av.map((v,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+    extra+=`<path d="${ap}" fill="none" stroke="${color}" stroke-width="1.5" stroke-dasharray="1 3" opacity=".55"/>`;
+  }
+  if(goal!=null){
+    const gy=Y(goal).toFixed(1);
+    extra+=`<line x1="${p}" y1="${gy}" x2="${w-p}" y2="${gy}" stroke="#ff5d8f" stroke-width="1.3" stroke-dasharray="4 3" opacity=".8"/>`+
+      `<text x="${w-p}" y="${(+gy-3).toFixed(1)}" font-size="8.5" fill="#ff5d8f" text-anchor="end">目標 ${goal}</text>`;
+  }
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;">`+
-    `<path d="${area}" fill="${color}22"/>`+
+    `<path d="${area}" fill="${color}22"/>`+extra+
     `<path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`+dots+
-    `<text x="2" y="13" font-size="9" fill="#9aa0ad">${mx}</text>`+
-    `<text x="2" y="${h-4}" font-size="9" fill="#9aa0ad">${mn}</text>`+`</svg>`;
+    `<text x="2" y="13" font-size="9" fill="#9aa0ad">${(Math.round(mx*10)/10)}</text>`+
+    `<text x="2" y="${h-4}" font-size="9" fill="#9aa0ad">${(Math.round(mn*10)/10)}</text>`+`</svg>`;
 }
 function curMcfg(){ const mc=conf('mconf'); if(!mCur||!mc.find(x=>x.k===mCur)) mCur=mc.length?mc[0].k:null; return mc.find(x=>x.k===mCur); }
 function renderMSeg(){
@@ -961,7 +1014,8 @@ function renderMSeg(){
 function renderMetric(){
   const cfg=curMcfg(); if(!cfg||!$('#mChart')) return;
   const data=getMetric(mCur).slice().sort((a,b)=>a.d.localeCompare(b.d));
-  $('#mChart').innerHTML=lineChart(data,cfg.c);
+  const opts = mCur==='weight' ? {goal:parseFloat(conf('profile').goalWeight), avg:true} : {};
+  $('#mChart').innerHTML=lineChart(data,cfg.c,opts);
   const last=data[data.length-1];
   $('#mLatest').textContent=last?`最新：${last.v}${cfg.u}（${last.d}）・${data.length}件`:`${cfg.n}：まだ記録がありません`;
 }
@@ -976,9 +1030,35 @@ $('#mAdd').onclick=()=>{
 };
 
 /* ========== 体重をサッと記録（前回値デフォルト） ========== */
-function lastWeight(){
-  const arr=getMetric('weight').slice().sort((a,b)=>a.d.localeCompare(b.d));
-  return arr.length?arr[arr.length-1]:null;
+function weightArr(){ return getMetric('weight').slice().sort((a,b)=>a.d.localeCompare(b.d)); }
+function lastWeight(){ const a=weightArr(); return a.length?a[a.length-1]:null; }
+// n日以上前で最も新しい記録（先週比などの基準）
+function weightBefore(days){
+  const cut=dateOffset(-days); const a=weightArr();
+  let r=null; for(const x of a){ if(x.d<=cut) r=x; else break; } return r||(a.length?a[0]:null);
+}
+function chip(txt,col){ return `<span style="display:inline-block;background:${col}1e;color:${col};border-radius:9px;padding:3px 8px;font-weight:700;font-size:11px;margin:3px 5px 0 0;">${txt}</span>`; }
+function weightStatsHtml(){
+  const last=lastWeight(); if(!last) return '';
+  const p=conf('profile'); let out='';
+  const ref=weightBefore(7);
+  if(ref && ref.d!==last.d){
+    const d=Math.round((last.v-ref.v)*10)/10;
+    const col=d<0?'#19c37d':d>0?'#e2682f':'#8a90a0';
+    out+=chip(`先週比 ${d>0?'+':''}${d}kg`,col);
+  }
+  const gw=parseFloat(p.goalWeight);
+  if(!isNaN(gw)){
+    const rem=Math.round((last.v-gw)*10)/10;
+    out+=chip(rem<=0?`目標達成 🎉`:`目標まで −${rem}kg`, rem<=0?'#19c37d':'#3b6ef5');
+  }
+  const ht=parseFloat(p.height);
+  if(!isNaN(ht)&&ht>0){
+    const bmi=Math.round(last.v/((ht/100)**2)*10)/10;
+    const col=bmi<18.5?'#e2682f':bmi<25?'#19c37d':bmi<30?'#e2682f':'#e2453b';
+    out+=chip(`BMI ${bmi}`,col);
+  }
+  return out?`<div style="margin-top:4px;">${out}</div>`:'';
 }
 function renderWeightQuick(){
   const inp=$('#wqVal'); if(!inp) return;
@@ -987,11 +1067,13 @@ function renderWeightQuick(){
   if(document.activeElement!==inp) inp.value = last? last.v : '';
   const todays=getMetric('weight').find(x=>x.d===today());
   const info=$('#wqLatest');
-  if(todays) info.innerHTML=`今日は <b>${todays.v}kg</b> で記録済み ✓（上書きできます）`;
+  let head;
+  if(todays) head=`今日は <b>${todays.v}kg</b> で記録済み ✓（上書きできます）`;
   else if(last){
     const diffDays=Math.round((new Date(today())-new Date(last.d))/86400000);
-    info.textContent=`前回：${last.v}kg（${fmtDate(last.d)}・${diffDays<=0?'今日':diffDays+'日前'}）`;
-  } else info.textContent='初回の体重を入力して記録しましょう';
+    head=`前回：${last.v}kg（${fmtDate(last.d)}・${diffDays<=0?'今日':diffDays+'日前'}）`;
+  } else head='初回の体重を入力して記録しましょう';
+  info.innerHTML=head+weightStatsHtml();
 }
 function stepWeight(delta){
   const inp=$('#wqVal');
@@ -1047,9 +1129,19 @@ function updateHome(){
   if(!a) a=`<div style="font-size:11.5px;color:#19c37d;padding:9px 2px 2px;">今日のやることは完了 ✓ いい調子！</div>`;
   const lb=store.lastBackup;
   const lbDays=lb?Math.floor((Date.now()-new Date(lb+'T00:00:00'))/86400000):null;
-  if(totalLoggedDays()>=3 && (!lb||lbDays>=14))
-    a+=`<div class="hrow" data-go="bk" style="cursor:pointer;"><span class="hnum" style="background:#7c4dff;">💾</span><div class="t" style="color:#7c4dff;">${lb?`バックアップから${lbDays}日経過`:'バックアップがまだありません'} → タップで書き出し</div></div>`;
+  const logged=totalLoggedDays();
+  const overdue = logged>=2 && (!lb||lbDays>=10);
+  if(overdue){
+    const strong = !lb||lbDays>=21;
+    const col = strong?'#e2453b':'#7c4dff';
+    a+=`<div class="hrow" data-go="bk" style="cursor:pointer;"><span class="hnum" style="background:${col};">💾</span><div class="t" style="color:${col};">${lb?`バックアップから${lbDays}日経過`:'バックアップがまだありません'}${strong?'（消えると復元できません）':''} → タップで書き出し</div></div>`;
+  }
   $('#alertBox').innerHTML=a;
+  const bs=$('#bkStatus');
+  if(bs){
+    if(!lb){ bs.textContent='⚠️ まだバックアップがありません'; bs.style.color='#e2453b'; }
+    else { bs.textContent=`最終バックアップ：${lb}（${lbDays}日前）`; bs.style.color=lbDays>=10?'#e2682f':'#19c37d'; }
+  }
   document.querySelectorAll('#alertBox [data-go]').forEach(el=>el.onclick=()=>{
     const g=el.dataset.go;
     if(g==='bk') $('#bkExport').click();
@@ -1086,9 +1178,13 @@ function editProfile(){
     fld('pfBio','自己紹介（AI相談プロンプトに使われます）',p.bio,true,'年齢・仕事・家族・価値観・最終目標など')+
     fld('pfBL','家族タブの記念日カウンター名（任意）',p.babyLabel,false,'例）第一子誕生')+
     `<div class="field"><label>カウンター起点日（任意）</label><input id="pfBD" type="date" value="${p.babyDate||''}"></div>`+
+    `<div style="display:flex;gap:10px;">`+
+      `<div class="field" style="flex:1;"><label>身長 cm（任意・BMI用）</label><input id="pfHt" type="number" step="0.1" inputmode="decimal" value="${p.height||''}" placeholder="例）172"></div>`+
+      `<div class="field" style="flex:1;"><label>目標体重 kg（任意）</label><input id="pfGW" type="number" step="0.1" inputmode="decimal" value="${p.goalWeight||''}" placeholder="例）68"></div>`+
+    `</div>`+
     `<button class="savebtn" id="pfSave">保存する</button>`,
     ()=>{ $('#pfSave').onclick=()=>{
-      setConf('profile',{name:$('#pfName').value.trim()||'あなた', sub:$('#pfSub').value.trim(), bio:$('#pfBio').value.trim(), babyLabel:$('#pfBL').value.trim(), babyDate:$('#pfBD').value});
+      setConf('profile',{name:$('#pfName').value.trim()||'あなた', sub:$('#pfSub').value.trim(), bio:$('#pfBio').value.trim(), babyLabel:$('#pfBL').value.trim(), babyDate:$('#pfBD').value, height:$('#pfHt').value.trim(), goalWeight:$('#pfGW').value.trim()});
       renderAll(); back(); toast('保存しました ✓'); }; });
 }
 function editFocus(){
@@ -1452,8 +1548,21 @@ $('#themeBtn').onclick=()=>{ store.theme=document.body.classList.contains('dark'
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(!store.theme) applyTheme(); });
 
 /* ========== PWA ========== */
+if($('#appVer')) $('#appVer').textContent='v'+APP_VERSION;
+function showUpdateBar(){
+  const b=$('#updBar'); if(!b) return; b.classList.add('show');
+  $('#updReload').onclick=()=>location.reload();
+}
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting && navigator.serviceWorker.controller) showUpdateBar();
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing; if(!nw) return;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed' && navigator.serviceWorker.controller) showUpdateBar();
+      });
+    });
+  }).catch(()=>{});
 }
 let defPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); defPrompt=e;
