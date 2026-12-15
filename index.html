@@ -210,7 +210,7 @@
     <div class="navsub" id="homesub"></div>
     <div class="card" id="dashCard">
       <h3>今日のダッシュボード <span id="streakBadge" style="float:right;color:#ff7a00;font-weight:800;">🔥0日</span></h3>
-      <div id="dashStats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:2px 0 4px;"></div>
+      <div id="dashStats" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 4px;"></div>
       <div id="alertBox"></div>
     </div>
     <div class="focus" id="focusCard">
@@ -334,6 +334,10 @@
     <div class="card" style="padding:6px 14px;" id="habitList"></div>
     <div id="habitTodayBar"></div>
     <div class="card addbtn" style="background:var(--tint-blue);" id="habitEditBtn"><h3 style="color:#3b6ef5;margin:0;">✏️ 行動原則を追加・編集する</h3></div>
+    <div class="card" id="ndCard">
+      <h3>🚫 やらないことリスト（実験中）</h3>
+      <div id="ndBody"></div>
+    </div>
     <div class="card">
       <h3>連続記録 &amp; 達成 🔥</h3>
       <div style="display:flex;gap:8px;text-align:center;margin-bottom:14px;">
@@ -440,7 +444,7 @@
 </div>
 
 <script>
-const APP_VERSION='2.8';
+const APP_VERSION='2.9';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
@@ -1251,10 +1255,14 @@ function updateHome(){
       dcell('habit','連続', habitStreak(), '#ff7a00')+
       dcell('habit','習慣', `${done}/${tot}`, done>=tot&&tot>0?'#19c37d':'#e2682f')+
       dcell('weight','体重kg', wv, wcol)+
-      dcell('diary','日記', dHas?'✓':'未', dHas?'#19c37d':'#e2682f');
+      dcell('diary','日記', dHas?'✓':'未', dHas?'#19c37d':'#e2682f')+
+      (()=>{ const fo=(typeof ndFocus==='function')?ndFocus():[]; if(!fo.length) return dcell('nd','やらない','—','#8a90a0');
+        const ok=fo.filter(x=>ndMark(today(),x.id)===1).length, ng=fo.some(x=>ndMark(today(),x.id)===0);
+        return dcell('nd','やらない', ok===fo.length?'✓':ng?'×':'未', ok===fo.length?'#19c37d':ng?'#ff5d8f':'#e2682f'); })();
     document.querySelectorAll('#dashStats [data-dash]').forEach(el=>el.onclick=()=>{
       const g=el.dataset.dash;
       if(g==='habit') switchTab('habit');
+      else if(g==='nd'){ switchTab('habit'); const c=$('#ndCard'); if(c) setTimeout(()=>c.scrollIntoView({behavior:'smooth',block:'start'}),50); }
       else if(g==='diary'){ switchTab('family'); showLog('diary'); }
       else if(g==='weight'){ const wc=$('#weightQuickCard'); if(wc) wc.scrollIntoView({behavior:'smooth',block:'center'}); const wi=$('#wqVal'); if(wi) setTimeout(()=>wi.focus(),300); }
     });
@@ -1711,6 +1719,168 @@ $('#enMinCustom').onclick=()=>push('学習時間を記録',
 /* ネスペ（v2.6まで）の記録は終了したので整理 */
 if(store.nq||store.nb){ delete store.nq; delete store.nb; localStorage.setItem(LS, JSON.stringify(store)); }
 
+/* ========== やらないことリスト（実験ログ） v2.9 ==========
+   研究ベースの設計：
+   ・同時に取り組むのは1つ（最大2つ）… 目標が複数だと計画の効果が薄れる（Dalton & Spiller, 2012）
+   ・「〜しない」ではなく「もし〜なら→代わりに〇〇する」で計画 … 否定形の計画は逆効果になりうる（Adriaanse et al., 2011）
+   ・1日の失敗は習慣化にほぼ影響しない（Lally et al., 2010）→ 連続より「直近14日の達成率」で卒業判定
+   データ：store.nd={items:[{id,t,alt,st:'focus'|'wait'|'done',start,end}], log:{日付:{id:1|0}}, memo:{日付:text}} */
+const ND_MAX=2;
+const ND_TPL=[
+  {t:'21時以降は食べない',alt:'21時以降にお腹が空いたら → 温かいお茶か白湯を飲んで歯を磨く'},
+  {t:'14時以降にカフェインをとらない',alt:'14時以降に眠くなったら → 水を飲んで5分歩く／デカフェにする'},
+  {t:'平日朝晩の家族時間にスマホ・仕事をしない',alt:'家族時間が始まったら → スマホを充電場所に置き、子どもの話を1つ聞く'},
+  {t:'「めんどくさいから後で」と先送りしない',alt:'「後で」と思ったら → 2分だけ手をつける'},
+  {t:'作業中に別のことをしない（ながら作業禁止）',alt:'作業を始めるとき → 通知を切り、やることを1つだけメモに書く'},
+  {t:'早食いしない',alt:'食事を始めたら → 一口ごとに箸を置く'}
+];
+function ndData(){ if(!store.nd) store.nd={items:[],log:{},memo:{}}; ['items'].forEach(k=>{ if(!store.nd[k]) store.nd[k]=[]; }); ['log','memo'].forEach(k=>{ if(!store.nd[k]) store.nd[k]={}; }); return store.nd; }
+function ndFocus(){ return ndData().items.filter(x=>x.st==='focus'); }
+function ndMark(d,id){ const l=ndData().log[d]; return l&&l[id]!==undefined?l[id]:null; }
+function ndDayN(it){ return Math.floor((new Date(today()+'T00:00:00')-new Date(it.start+'T00:00:00'))/86400000)+1; }
+function ndStats(it){
+  let ok=0, rec=0;
+  for(let i=0;i<14;i++){ const d=dateOffset(-i); if(d<it.start) break; const m=ndMark(d,it.id); if(m!==null){ rec++; if(m===1) ok++; } }
+  let st=0,i=0; if(ndMark(today(),it.id)!==1) i=1; for(;;i++){ const d=dateOffset(-i); if(d<it.start) break; if(ndMark(d,it.id)===1) st++; else break; }
+  return {ok,rec,rate:rec?Math.round(ok/rec*100):0,streak:st,day:ndDayN(it)};
+}
+/* 卒業目安：開始から14日以上 かつ 直近14日で12日以上守れた（約85%）※アプリ独自の目安 */
+function ndCanGraduate(it){ return ndCanGrad_(it); }
+const ndCanGrad_=it=>{ const s=ndStats(it); return s.day>=14&&s.ok>=12; };
+function ndSet(id,v){
+  const d=ndData(), t=today(); const l=d.log[t]||{};
+  if(l[id]===v) delete l[id]; else l[id]=v;
+  d.log[t]=l; save(store); renderND(); updateHome();
+  if(l[id]===0) toast('記録しました。1日の失敗は習慣化にほぼ影響しません。明日また 🌱');
+  else if(l[id]===1) toast('守れた ✓ ナイス！');
+}
+function renderND(){
+  const box=$('#ndBody'); if(!box) return;
+  const d=ndData(), fo=ndFocus(), wait=d.items.filter(x=>x.st==='wait'), done=d.items.filter(x=>x.st==='done');
+  let h='';
+  if(!d.items.length){
+    h=`<div style="font-size:11.5px;color:var(--t2);line-height:1.7;margin-bottom:10px;">やめたい行動を登録して、<b>1つずつ</b>実験します。研究では、目標を一度にたくさん抱えると計画の効果が薄れることがわかっています。</div>`;
+  }else if(!fo.length){
+    h=`<div style="font-size:11.5px;color:#e2682f;font-weight:700;margin-bottom:10px;">実験中の項目がありません。下の「待機中」から1つ選んで始めましょう</div>`;
+  }
+  fo.forEach(it=>{
+    const s=ndStats(it), m=ndMark(today(),it.id);
+    h+=`<div style="border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;">`+
+      `<div style="font-size:10px;font-weight:800;color:#7c4dff;margin-bottom:3px;">🧪 実験中 ${s.day}日目</div>`+
+      `<div style="font-size:14px;font-weight:800;line-height:1.5;">${esc(it.t)}</div>`+
+      (it.alt?`<div style="font-size:11px;color:var(--t2);line-height:1.6;margin:4px 0 10px;">↪ ${esc(it.alt)}</div>`:'<div style="height:8px;"></div>')+
+      `<div style="display:flex;gap:8px;margin-bottom:8px;">`+
+        `<button class="savebtn ndBtn" data-id="${it.id}" data-v="1" style="font-size:13px;padding:11px 4px;${m===1?'background:#19c37d;':'background:var(--chip);color:var(--ink);'}">✓ 守れた</button>`+
+        `<button class="savebtn ndBtn" data-id="${it.id}" data-v="0" style="font-size:13px;padding:11px 4px;${m===0?'background:#ff5d8f;':'background:var(--chip);color:var(--ink);'}">× やってしまった</button></div>`+
+      `<div style="display:flex;gap:6px;font-size:10.5px;color:var(--sub);">`+
+        `<span>直近14日 <b style="color:#3b6ef5;">${s.ok}/${Math.min(14,s.day)}日</b></span>・<span>連続 <b style="color:#ff7a00;">${s.streak}日</b></span>`+
+        `<span style="margin-left:auto;color:#7c4dff;cursor:pointer;font-weight:700;" class="ndEdit" data-id="${it.id}">編集</span></div>`+
+      (ndCanGraduate(it)?`<button class="savebtn ndGrad" data-id="${it.id}" style="margin-top:10px;background:linear-gradient(135deg,#ff9f0a,#ff5d8f);">🎓 安定してきました → 卒業して次へ</button>`:'')+
+    `</div>`;
+  });
+  if(fo.length){
+    const memo=d.memo[today()]||'';
+    h+=`<div class="field" style="margin-bottom:8px;"><label>今日の気づき（note用メモ・任意）</label><textarea id="ndMemo" style="height:56px;" placeholder="例）21時に小腹が空いたが白湯で乗り切れた">${esc(memo)}</textarea></div>`;
+  }
+  if(wait.length){
+    h+=`<div style="font-size:11px;font-weight:800;color:var(--sub);margin:12px 0 6px;">⏳ 待機中（${wait.length}）</div>`+
+      wait.map(it=>`<div class="hrow" style="align-items:center;"><div class="t" style="font-size:12.5px;">${esc(it.t)}</div>`+
+        `<span class="ndStart" data-id="${it.id}" style="font-size:11px;font-weight:800;color:#3b6ef5;cursor:pointer;white-space:nowrap;">▶ 始める</span>`+
+        `<span class="ndEdit" data-id="${it.id}" style="font-size:11px;color:var(--sub);cursor:pointer;margin-left:10px;">編集</span></div>`).join('');
+  }
+  if(done.length){
+    h+=`<div style="font-size:11px;font-weight:800;color:var(--sub);margin:12px 0 6px;">🎓 卒業（${done.length}）</div>`+
+      done.map(it=>`<div style="font-size:12px;color:var(--t2);margin:4px 0;">✓ ${esc(it.t)} <span style="font-size:10px;color:var(--t3);">${fmtDate(it.start)}〜${fmtDate(it.end||'')}</span></div>`).join('');
+  }
+  h+=`<div style="display:flex;gap:8px;margin-top:12px;">`+
+    `<button class="savebtn" id="ndAdd" style="font-size:12.5px;padding:12px 6px;background:var(--chip);color:var(--ink);">＋ 追加</button>`+
+    `<button class="savebtn" id="ndCopy" style="font-size:12.5px;padding:12px 6px;background:#19c37d;">📋 今週の記録（note用）</button></div>`;
+  box.innerHTML=h;
+  document.querySelectorAll('.ndBtn').forEach(b=>b.onclick=()=>ndSet(b.dataset.id,+b.dataset.v));
+  document.querySelectorAll('.ndEdit').forEach(b=>b.onclick=()=>ndForm(b.dataset.id));
+  document.querySelectorAll('.ndStart').forEach(b=>b.onclick=()=>ndStart(b.dataset.id));
+  document.querySelectorAll('.ndGrad').forEach(b=>b.onclick=()=>ndGraduate(b.dataset.id));
+  if($('#ndMemo')) $('#ndMemo').onchange=e=>{ const v=e.target.value.trim(); if(v) ndData().memo[today()]=v; else delete ndData().memo[today()]; save(store); toast('メモを保存しました'); };
+  $('#ndAdd').onclick=()=>ndForm(null);
+  $('#ndCopy').onclick=ndCopyWeek;
+}
+function ndStart(id){
+  const it=ndData().items.find(x=>x.id===id); if(!it) return;
+  const n=ndFocus().length;
+  if(n>=ND_MAX){ toast(`同時に実験できるのは${ND_MAX}つまでです。1つ卒業してから始めましょう`); return; }
+  const go=()=>{ it.st='focus'; it.start=today(); save(store); renderND(); updateHome(); toast('🧪 実験スタート！今日から記録しましょう'); };
+  if(n>=1){
+    push('2つ同時に始めますか？',
+      `<div class="card"><div style="font-size:13px;line-height:1.8;">研究では、取り組む目標が1つのときは計画が効果を発揮しますが、複数になると「大変そう」と感じて続きにくくなることがわかっています。<br><br><b>おすすめは、今の実験が安定してから次へ進むことです。</b></div></div>`+
+      `<button class="savebtn" id="ndWait" style="margin-bottom:9px;">今の実験に集中する（おすすめ）</button>`+
+      `<button class="savebtn" id="ndBoth" style="background:var(--chip);color:var(--ink);">それでも2つ同時に始める</button>`,
+      ()=>{ $('#ndWait').onclick=()=>closeDetail(); $('#ndBoth').onclick=()=>{ closeDetail(); go(); }; });
+  } else go();
+}
+function ndGraduate(id){
+  const d=ndData(), it=d.items.find(x=>x.id===id); if(!it) return;
+  it.st='done'; it.end=today(); save(store);
+  const next=d.items.find(x=>x.st==='wait');
+  renderND(); updateHome();
+  if(next){
+    push('🎓 卒業おめでとうございます',
+      `<div class="card"><div style="font-size:13px;line-height:1.8;">「${esc(it.t)}」を卒業しました。卒業した項目は意識しなくても続くことが目標です。崩れてきたら、いつでも編集から実験に戻せます。</div></div>`+
+      `<div class="card"><div style="font-size:11px;color:var(--sub);margin-bottom:4px;">次の候補</div><div style="font-size:14px;font-weight:800;">${esc(next.t)}</div></div>`+
+      `<button class="savebtn" id="ndNext" style="margin-bottom:9px;">▶ これを次の実験にする</button>`+
+      `<button class="savebtn" id="ndLater" style="background:var(--chip);color:var(--ink);">あとで選ぶ</button>`,
+      ()=>{ $('#ndNext').onclick=()=>{ closeDetail(); ndStart(next.id); }; $('#ndLater').onclick=()=>closeDetail(); });
+  } else toast('🎓 卒業しました！');
+}
+function ndForm(id){
+  const d=ndData(), it=id?d.items.find(x=>x.id===id):null;
+  const have=new Set(d.items.map(x=>x.t));
+  const tpl=ND_TPL.filter(x=>!have.has(x.t));
+  push(it?'やらないことを編集':'やらないことを追加',
+    fld('ndT','やらないこと',it?it.t:'',false,'例）21時以降は食べない')+
+    fld('ndAlt','代わりにやること（もし〜なら → 〇〇する）',it?it.alt:'',true,'例）21時以降にお腹が空いたら → 温かいお茶を飲む')+
+    `<div style="font-size:10.5px;color:var(--t3);line-height:1.6;margin:-4px 0 12px;">「〜しない」と決めるだけだと、かえってその行動を意識してしまうことがあります。<b>代わりの行動</b>を決めておくと効果的です。</div>`+
+    `<button class="savebtn" id="ndSave" style="margin-bottom:9px;">保存する</button>`+
+    (it?(it.st!=='focus'?`<button class="savebtn" id="ndToFocus" style="margin-bottom:9px;background:#7c4dff;">🧪 実験を始める</button>`:`<button class="savebtn" id="ndToWait" style="margin-bottom:9px;background:var(--chip);color:var(--ink);">⏸ いったん待機に戻す</button>`)+
+      `<button class="savebtn" id="ndDel" style="background:#ff5d8f;">削除</button>`:'')+
+    (!it&&tpl.length?`<div style="font-size:11px;font-weight:800;color:var(--sub);margin:16px 0 6px;">テンプレートから追加（待機中に入ります）</div>`+
+      tpl.map((x,i)=>`<div class="hrow ndTpl" data-i="${ND_TPL.indexOf(x)}" style="cursor:pointer;"><span class="hnum" style="background:#3b6ef5;">＋</span><div class="t" style="font-size:12.5px;">${esc(x.t)}</div></div>`).join('')+
+      `<button class="savebtn" id="ndTplAll" style="margin-top:8px;background:var(--chip);color:var(--ink);">テンプレートを全部追加</button>`:''),
+    ()=>{
+      $('#ndSave').onclick=()=>{
+        const t=$('#ndT').value.trim(), alt=$('#ndAlt').value.trim();
+        if(!t){ toast('やらないことを入力してください'); return; }
+        if(it){ it.t=t; it.alt=alt; } else d.items.push({id:uid('n'),t,alt,st:'wait',start:'',end:''});
+        save(store); renderND(); closeDetail(); toast(it?'保存しました':'待機中に追加しました');
+      };
+      if($('#ndToFocus')) $('#ndToFocus').onclick=()=>{ closeDetail(); ndStart(it.id); };
+      if($('#ndToWait')) $('#ndToWait').onclick=()=>{ it.st='wait'; save(store); renderND(); updateHome(); closeDetail(); toast('待機に戻しました'); };
+      if($('#ndDel')) $('#ndDel').onclick=()=>{ d.items=d.items.filter(x=>x.id!==it.id); save(store); renderND(); updateHome(); closeDetail(); toast('削除しました'); };
+      const addTpl=list=>{ list.forEach(x=>d.items.push({id:uid('n'),t:x.t,alt:x.alt,st:'wait',start:'',end:''})); save(store); renderND(); closeDetail(); toast(`${list.length}件を待機中に追加しました`); };
+      document.querySelectorAll('.ndTpl').forEach(r=>r.onclick=()=>addTpl([ND_TPL[+r.dataset.i]]));
+      if($('#ndTplAll')) $('#ndTplAll').onclick=()=>addTpl(tpl);
+    });
+}
+function ndCopyWeek(){
+  const d=ndData(), its=d.items.filter(x=>x.st==='focus'||(x.st==='done'&&x.end>=dateOffset(-6)));
+  if(!its.length){ toast('実験中の項目がありません'); return; }
+  const days=[]; for(let i=6;i>=0;i--) days.push(dateOffset(-i));
+  let md=`## やらないことリスト 実験記録（${fmtDate(days[0])}〜${fmtDate(days[6])}）\n\n`;
+  its.forEach(it=>{
+    const s=ndStats(it);
+    md+=`### ${it.t}（${s.day}日目${it.st==='done'?'・卒業':''}）\n`;
+    if(it.alt) md+=`- 代わりの行動：${it.alt}\n`;
+    md+=`- 今週：${days.map(x=>{ const m=ndMark(x,it.id); return m===1?'○':m===0?'×':'－'; }).join(' ')}\n`;
+    md+=`- 直近14日：${s.ok}/${Math.min(14,s.day)}日（連続${s.streak}日）\n\n`;
+  });
+  const memos=days.filter(x=>d.memo[x]).map(x=>`- ${fmtDate(x)}：${d.memo[x]}`);
+  if(memos.length) md+=`### 気づき\n${memos.join('\n')}\n`;
+  const done=()=>toast('📋 コピーしました。noteに貼り付けて使えます');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(done).catch(()=>ndShowText(md));
+  else ndShowText(md);
+}
+function ndShowText(md){ push('今週の記録',`<div class="field"><textarea id="ndMd" style="height:320px;font-size:12px;">${esc(md)}</textarea></div><div style="font-size:11px;color:var(--t3);">長押しで全選択してコピーしてください</div>`,null); }
+renderND();
+
 /* ========== テーマ ========== */
 function applyTheme(){
   const t=store.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
@@ -1814,13 +1984,14 @@ function finishOnb(msg){
 }
 /* 自動生成の初期値ではなく、ユーザーが実際に記録した内容があるか */
 function hasRealContent(){
-  const AUTO=['setup','theme','nb','nq','en','metrics','mdone','mission'];
+  const AUTO=['setup','theme','nb','nq','en','nd','metrics','mdone','mission'];
   const ne=o=>o&&typeof o==='object'&&Object.keys(o).some(k=>{ const v=o[k]; return Array.isArray(v)?v.length>0:(v&&typeof v==='object'?Object.keys(v).length>0:!!v); });
   if(Object.keys(store).some(k=>!AUTO.includes(k))) return true;
   if(ne(store.metrics)) return true;
   if(store.nq&&(ne({a:store.nq.log})||ne({a:store.nq.days}))) return true;
   if(store.nb&&ne(store.nb)) return true;
   if(store.en&&((store.en.cards||[]).length||ne(store.en.log))) return true;
+  if(store.nd&&(store.nd.items||[]).length) return true;
   if(store.mdone&&Object.values(store.mdone).some(m=>m&&Object.keys(m).length>0)) return true;
   if(Array.isArray(store.mission)&&store.mission.some(m=>m.id!=='m0'&&m.id!=='m1')) return true;
   return false;
@@ -1834,7 +2005,7 @@ function maybeOnb(){
 /* ========== 初期化 ========== */
 function renderAll(){
   renderHome(); renderPlan(); renderMandala(); renderTeam(); renderHabits();
-  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderWeightQuick(); renderReview(); renderMonth(); renderStudy(); updateHome();
+  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderWeightQuick(); renderReview(); renderMonth(); renderStudy(); renderND(); updateHome();
 }
 $('#dDate').value=today();
 $('#mDate').value=today();
