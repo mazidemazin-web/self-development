@@ -271,9 +271,13 @@
         <button class="savebtn" id="wrList" style="font-size:12.5px;padding:12px 6px;background:var(--chip);color:var(--ink);">📚 これまでの記録</button>
       </div>
     </div>
+    <div class="card" id="cloudCard">
+      <h3>☁ クラウド同期</h3>
+      <div id="cloudBody"></div>
+    </div>
     <div class="card" style="background:var(--tint-gray);">
       <h3>⚙ データ管理（バックアップ）</h3>
-      <div style="font-size:11px;color:var(--t3);line-height:1.55;margin-bottom:8px;">データはこの端末のブラウザ内だけに保存されます。機種変更・履歴削除で消えないよう、ときどき書き出して保管してください。</div>
+      <div id="bkNote" style="font-size:11px;color:var(--t3);line-height:1.55;margin-bottom:8px;">データはこの端末のブラウザ内だけに保存されます。機種変更・履歴削除で消えないよう、ときどき書き出して保管してください。</div>
       <div id="bkStatus" style="font-size:11px;font-weight:700;margin-bottom:10px;"></div>
       <div style="display:flex;gap:8px;">
         <button class="savebtn" id="bkExport" style="background:#3b6ef5;">⬇ 書き出し</button>
@@ -433,10 +437,10 @@
 </div>
 
 <script>
-const APP_VERSION='2.6';
+const APP_VERSION='2.7';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
-function save(s){ localStorage.setItem(LS, JSON.stringify(s)); }
+function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
 let store = load();
 const today = ()=> new Date().toISOString().slice(0,10);
 const $=s=>document.querySelector(s);
@@ -1916,12 +1920,14 @@ function renderOnb(){
       `<div class="ofeat"><span class="fe">🗺️</span><div>人生の設計図<div class="fs">長期年表と9マンダラで方向を見失わない</div></div></div>`+
       `<div class="ofeat"><span class="fe">✅</span><div>毎日の積み上げ<div class="fs">習慣チェック・連続記録・ヒートマップ</div></div></div>`+
       `<div class="ofeat"><span class="fe">🤖</span><div>AI専門家チーム<div class="fs">あなたの実データ入りで相談プロンプトを自動生成</div></div></div>`+
-      `<div class="ofeat"><span class="fe">🔒</span><div>データはあなたの端末に<div class="fs">サーバー送信なし。バックアップも自由</div></div></div>`+
+      `<div class="ofeat"><span class="fe">🔒</span><div>データはあなたのもの<div class="fs">端末に保存。Googleログインでクラウド同期も（任意）</div></div></div>`+
       `<button class="savebtn" id="oNext" style="margin-top:14px;">はじめる</button>`+
+      `<div class="oskip" id="oCloud">☁ Googleでログインして記録を復元</div>`+
       `<div class="oskip" id="oRestore">バックアップから復元する</div>`+
       `<input id="oFile" type="file" accept="application/json,.json" style="display:none;">`;
     $('#oNext').onclick=()=>{ onbStep=1; renderOnb(); };
     $('#oRestore').onclick=()=>$('#oFile').click();
+    $('#oCloud').onclick=()=>{ finishOnb('ログインしてください ☁'); cloudLogin(); };
     $('#oFile').onchange=e=>{
       const f=e.target.files[0]; if(!f) return; const r=new FileReader();
       r.onload=()=>{ try{ const data=JSON.parse(r.result); if(typeof data!=='object'||data===null) throw 0;
@@ -1964,9 +1970,21 @@ function finishOnb(msg){
   $('#onb').classList.remove('show');
   renderAll(); applyTheme(); toast(msg||'ようこそ ✨');
 }
+/* 自動生成の初期値ではなく、ユーザーが実際に記録した内容があるか */
+function hasRealContent(){
+  const AUTO=['setup','theme','nb','nq','metrics','mdone','mission'];
+  const ne=o=>o&&typeof o==='object'&&Object.keys(o).some(k=>{ const v=o[k]; return Array.isArray(v)?v.length>0:(v&&typeof v==='object'?Object.keys(v).length>0:!!v); });
+  if(Object.keys(store).some(k=>!AUTO.includes(k))) return true;
+  if(ne(store.metrics)) return true;
+  if(store.nq&&(ne({a:store.nq.log})||ne({a:store.nq.days}))) return true;
+  if(store.nb&&ne(store.nb)) return true;
+  if(store.mdone&&Object.values(store.mdone).some(m=>m&&Object.keys(m).length>0)) return true;
+  if(Array.isArray(store.mission)&&store.mission.some(m=>m.id!=='m0'&&m.id!=='m1')) return true;
+  return false;
+}
 function maybeOnb(){
   if(store.setup) return;
-  if(Object.keys(store).length>0){ store.setup=1; save(store); return; } // 既存ユーザーはスキップ
+  if(hasRealContent()){ store.setup=1; save(store); return; } // 既存ユーザーはスキップ
   onbStep=0; onbSel=1; $('#onb').classList.add('show'); renderOnb();
 }
 
@@ -1980,6 +1998,182 @@ $('#mDate').value=today();
 maybeOnb(); // renderAllより先（初回判定がデフォルト保存で壊れないように）
 renderAll();
 applyTheme();
+
+/* ========== ☁ クラウド同期（Firebase：Googleログイン＋Firestore） v2.7 ========== */
+const FB_CONFIG={
+  apiKey:"AIzaSyA3kpiT9KPycfC9SRT0OMVWnsETBnrvXMo",
+  authDomain:"life-os-proto.firebaseapp.com",
+  projectId:"life-os-proto",
+  storageBucket:"life-os-proto.firebasestorage.app",
+  messagingSenderId:"666317899214",
+  appId:"1:666317899214:web:c1b110e7bd49ae1c08179f"
+};
+const FB_VER='10.12.2';
+const CLOUD_META=LS+'_cloud';      // 同期の管理情報（storeとは別保存＝同期対象外）
+const CLOUD_PREV=LS+'_prev';       // クラウドで上書きする直前の端末データ（保険）
+const CL={ready:false, user:null, fb:null, busy:false, timer:null, err:''};
+function clMeta(){ try{return JSON.parse(localStorage.getItem(CLOUD_META))||{}}catch(e){return {}} }
+function clSetMeta(m){ localStorage.setItem(CLOUD_META, JSON.stringify(Object.assign(clMeta(),m))); }
+
+/* save() から呼ばれる：端末に保存→ログイン中なら少し待ってクラウドへ */
+function cloudOnSave(){
+  clSetMeta({dirty:true});
+  if(!CL.user) return;
+  clearTimeout(CL.timer);
+  CL.timer=setTimeout(()=>cloudSync('auto'),1500);
+  renderCloud();
+}
+
+async function cloudInit(){
+  if(location.protocol.indexOf('http')!==0){ CL.err='file://では使えません（公開版URLで開いてください）'; renderCloud(); return; }
+  try{
+    const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A,U,F]=await Promise.all([
+      import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-firestore.js')
+    ]);
+    const app=A.initializeApp(FB_CONFIG);
+    const auth=U.getAuth(app);
+    CL.fb={U,F,auth,db:F.getFirestore(app)};
+    CL.ready=true;
+    U.getRedirectResult(auth).catch(e=>{ CL.err=cloudErrMsg(e); renderCloud(); });
+    U.onAuthStateChanged(auth, u=>{
+      CL.user=u||null; renderCloud();
+      if(u) cloudSync('login');
+    });
+  }catch(e){
+    CL.err='オフラインのためクラウド機能は停止中（記録は端末に保存されます）';
+  }
+  renderCloud();
+}
+
+function cloudErrMsg(e){
+  const c=(e&&e.code)||'';
+  if(c.indexOf('popup-closed')>=0||c.indexOf('cancelled-popup')>=0) return 'ログインがキャンセルされました';
+  if(c.indexOf('unauthorized-domain')>=0) return 'このURLはログイン許可されていません';
+  if(c.indexOf('network')>=0) return '通信エラー。電波の良い所で再度お試しください';
+  return 'エラー：'+(c||(e&&e.message)||'不明');
+}
+
+async function cloudLogin(){
+  if(!CL.ready){ toast(CL.err||'読み込み中…少し待ってください'); return; }
+  const {U,auth}=CL.fb;
+  const prov=new U.GoogleAuthProvider();
+  prov.setCustomParameters({prompt:'select_account'});
+  CL.err='';
+  try{ await U.signInWithPopup(auth,prov); }
+  catch(e){
+    const c=(e&&e.code)||'';
+    if(c.indexOf('popup-blocked')>=0||c.indexOf('operation-not-supported')>=0){
+      try{ await U.signInWithRedirect(auth,prov); return; }catch(e2){ e=e2; }
+    }
+    CL.err=cloudErrMsg(e); renderCloud();
+  }
+}
+async function cloudLogout(){
+  if(!CL.ready) return;
+  await CL.fb.U.signOut(CL.fb.auth);
+  clSetMeta({uid:null,lastSync:0});
+  toast('ログアウトしました（記録はこの端末に残ります）');
+  renderCloud();
+}
+
+function cloudRef(){ const {F,db}=CL.fb; return F.doc(db,'users',CL.user.uid,'data','main'); }
+async function cloudGet(){
+  const s=await CL.fb.F.getDoc(cloudRef());
+  return s.exists()? s.data() : null;
+}
+async function cloudPush(){
+  const json=JSON.stringify(store);
+  if(json.length>900000){ CL.err='データが大きすぎます（約0.9MB上限）。古い記録の整理が必要です'; renderCloud(); return false; }
+  const ts=Date.now();
+  await CL.fb.F.setDoc(cloudRef(),{json, updatedAt:ts, v:APP_VERSION});
+  clSetMeta({uid:CL.user.uid, lastSync:ts, dirty:false, at:ts});
+  return true;
+}
+function cloudApply(remote){
+  let data; try{ data=JSON.parse(remote.json); }catch(e){ CL.err='クラウドのデータを読めませんでした'; return false; }
+  localStorage.setItem(CLOUD_PREV, localStorage.getItem(LS)||'{}');  // 念のため直前の端末データを退避
+  store=data; localStorage.setItem(LS, JSON.stringify(store));     // save()を通さない＝再アップしない
+  clSetMeta({uid:CL.user.uid, lastSync:remote.updatedAt, dirty:false, at:Date.now()});
+  renderAll(); applyTheme();
+  return true;
+}
+const hasLocalData=()=>hasRealContent();
+
+/* 同期の本体：どちらが新しいかを判定して寄せる */
+async function cloudSync(why){
+  if(!CL.user||CL.busy) return;
+  CL.busy=true; CL.err=''; renderCloud();
+  try{
+    const m=clMeta(), remote=await cloudGet();
+    const sameAcct=m.uid===CL.user.uid;
+    if(!remote){
+      await cloudPush();
+      if(why!=='auto') toast('☁ この端末の記録をクラウドに保存しました');
+    }else if(!sameAcct){
+      // この端末で初めてこのアカウントにログイン
+      if(!hasLocalData()){ cloudApply(remote); toast('☁ クラウドから記録を読み込みました'); }
+      else { CL.busy=false; cloudConflict(remote,'first'); return; }
+    }else{
+      const remoteNew=(remote.updatedAt||0)>(m.lastSync||0);
+      if(remoteNew && !m.dirty){ cloudApply(remote); if(why!=='auto') toast('☁ 他の端末の記録を反映しました'); }
+      else if(!remoteNew && m.dirty){ await cloudPush(); }
+      else if(remoteNew && m.dirty){ CL.busy=false; cloudConflict(remote,'both'); return; }
+      else if(why==='manual') toast('☁ 最新の状態です');
+    }
+  }catch(e){ CL.err=cloudErrMsg(e); }
+  CL.busy=false; renderCloud();
+}
+
+/* 両方に変更がある時：ユーザーにどちらを残すか選んでもらう */
+function cloudConflict(remote,kind){
+  const rt=new Date(remote.updatedAt||0).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  const msg=kind==='first'
+    ? 'この端末にも、クラウドにも記録があります。どちらを使いますか？'
+    : 'この端末とほかの端末の両方で記録が更新されています。どちらを残しますか？';
+  push('☁ どちらの記録を使う？',
+    `<div class="card"><div style="font-size:13px;line-height:1.7;margin-bottom:12px;">${msg}</div>`+
+    `<button class="savebtn" id="cfCloud" style="margin-bottom:10px;">☁ クラウドの記録を使う<div style="font-size:10.5px;font-weight:600;opacity:.85;">最終更新 ${rt}</div></button>`+
+    `<button class="savebtn" id="cfLocal" style="background:var(--chip);color:var(--ink);">📱 この端末の記録を使う<div style="font-size:10.5px;font-weight:600;opacity:.8;">クラウドを上書きします</div></button>`+
+    `<div style="font-size:10.5px;color:var(--t3);line-height:1.6;margin-top:12px;">迷ったら先に「⚙ データ管理 → 書き出し」でこの端末の記録をバックアップしてください。選ばなかった方は消えます（端末側は直前の状態を1つだけ自動退避します）。</div></div>`,
+    ()=>{
+      $('#cfCloud').onclick=()=>{ cloudApply(remote); closeDetail(); renderCloud(); toast('☁ クラウドの記録に切り替えました'); };
+      $('#cfLocal').onclick=async()=>{ closeDetail(); CL.busy=true; renderCloud();
+        try{ await cloudPush(); toast('☁ この端末の記録で上書きしました'); }catch(e){ CL.err=cloudErrMsg(e); }
+        CL.busy=false; renderCloud(); };
+    });
+}
+
+function renderCloud(){
+  const box=$('#cloudBody'); if(!box) return;
+  const m=clMeta(), note=$('#bkNote');
+  let h='';
+  if(CL.user){
+    const at=m.at? new Date(m.at).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+    const st=CL.busy?'🔄 同期中…':(m.dirty?'⏳ 未同期の変更あり':`✅ 同期済み（${at}）`);
+    h=`<div style="font-size:12px;font-weight:700;margin-bottom:4px;">${esc(CL.user.email||CL.user.displayName||'ログイン中')}</div>`+
+      `<div style="font-size:11px;color:var(--t2);margin-bottom:10px;">${st}</div>`+
+      `<div style="display:flex;gap:8px;"><button class="savebtn" id="clSync" style="font-size:12.5px;padding:12px 6px;">🔄 今すぐ同期</button>`+
+      `<button class="savebtn" id="clOut" style="font-size:12.5px;padding:12px 6px;background:var(--chip);color:var(--ink);">ログアウト</button></div>`;
+    if(note) note.textContent='ログイン中は記録が自動でクラウドにも保存されます。念のため、ときどき書き出しもしておくと安心です。';
+  }else{
+    h=`<div style="font-size:11px;color:var(--t3);line-height:1.55;margin-bottom:10px;">Googleでログインすると、記録がクラウドにも保存され、機種変更や複数端末でも同じデータを使えます。あなたのデータはあなたしか読めません。</div>`+
+      `<button class="savebtn" id="clIn" style="background:#fff;color:#1f1f1f;border:1px solid #dadce0;">`+
+      `<span style="font-weight:900;color:#4285f4;">G</span>&nbsp; Googleでログイン</button>`;
+    if(note) note.textContent='データはこの端末のブラウザ内だけに保存されます。機種変更・履歴削除で消えないよう、ときどき書き出して保管してください。';
+  }
+  if(CL.err) h+=`<div style="font-size:11px;color:#e2453b;font-weight:700;margin-top:8px;">${esc(CL.err)}</div>`;
+  box.innerHTML=h;
+  if($('#clIn')) $('#clIn').onclick=cloudLogin;
+  if($('#clSync')) $('#clSync').onclick=()=>cloudSync('manual');
+  if($('#clOut')) $('#clOut').onclick=cloudLogout;
+}
+// アプリに戻ってきた時に他端末の更新を取り込む
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&CL.user) cloudSync('auto'); });
+window.addEventListener('online',()=>{ if(CL.user&&clMeta().dirty) cloudSync('auto'); else if(!CL.ready) cloudInit(); });
+window.CL_ON=true;
+renderCloud();
+cloudInit();
 </script>
 </body>
 </html>
