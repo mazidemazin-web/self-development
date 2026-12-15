@@ -352,14 +352,15 @@
   <!-- ===== LIFELOG (家族 + 日記) ===== -->
   <div class="body pageview" id="p-family">
     <div class="navtitle">ライフログ</div>
-    <div class="navsub">家族の記録と日記 📖</div>
-    <div class="miniseg"><div class="on" data-lseg="fam">家族の記録</div><div data-lseg="diary">日記</div></div>
-    <div id="lseg-fam">
+    <div class="navsub">毎日の日記 📖</div>
+    <div class="miniseg" style="display:none;"><div data-lseg="fam">家族の記録</div><div class="on" data-lseg="diary">日記</div></div>
+    <!-- 家族の記録はv2.8で非表示（データstore.recsは保持・書き出しJSONにも含まれる） -->
+    <div id="lseg-fam" style="display:none;">
       <div class="babychip" id="babyChip" style="display:none;"><div class="em">👶</div><div><div class="bt" id="babyAge"></div><div class="bs" id="babyMeta"></div></div></div>
       <div class="card addbtn" style="background:var(--tint-pink);" id="addRecBtn"><h3 style="color:#ff5d8f;margin:0;">＋ 記録を追加</h3></div>
       <div class="card"><h3>最近の記録</h3><div id="recList"></div></div>
     </div>
-    <div id="lseg-diary" style="display:none;">
+    <div id="lseg-diary">
       <div class="card">
         <h3>今日の日記</h3>
         <div class="field" style="margin-bottom:8px;"><label>日付</label><input id="dDate" type="date"></div>
@@ -378,39 +379,41 @@
     </div>
   </div>
 
-  <!-- ===== STUDY (ネスペ) ===== -->
+  <!-- ===== STUDY (英語) ===== -->
   <div class="body pageview" id="p-study">
-    <div class="navtitle">ネスペ学習</div>
-    <div class="navsub">科目A通過 ✅ → 科目B（11/16）の記述対策 ✍️</div>
-    <div class="focus" id="nbTodayCard" style="background:linear-gradient(135deg,#0b6e8a,#3b6ef5);">
-      <div class="k">科目B 本番まで</div>
-      <div class="big"><span id="nbCd" style="font-size:30px;">--</span> 日 <span style="font-size:12px;font-weight:600;opacity:.85;">11/16(日) B-1 90分 → B-2 120分</span></div>
-      <div style="font-size:12.5px;line-height:1.6;background:rgba(255,255,255,.16);border-radius:12px;padding:9px 11px;margin-bottom:10px;" id="nbTodayTask">今日のメニュー</div>
-      <div class="meta"><span id="nbPlanChip">計画 0/25日</span><span id="nbDrillChip">ドリル ○0</span><span>タップで25日計画</span></div>
+    <div class="navtitle">英語学習</div>
+    <div class="navsub">単語カードと毎日の学習ログ 🇬🇧</div>
+    <div class="focus" id="enReviewCard" style="background:linear-gradient(135deg,#0b6e8a,#3b6ef5);">
+      <div class="k">TODAY'S CARDS</div>
+      <div class="big">▶ 今日の復習 <span id="enDueN" style="font-size:22px;">0</span> 枚</div>
+      <div class="meta"><span id="enChipCards">カード 0枚</span><span id="enChipMaster">定着 0枚</span><span>タップでスタート</span></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;">
-      <div class="card addbtn" id="nbDrillBtn" style="margin:0;background:var(--tint-blue);"><div style="font-size:20px;">✍️</div><h3 style="color:#3b6ef5;margin:4px 0 2px;">記述ドリル</h3><div style="font-size:10.5px;color:var(--sub);" id="nbDrillSub">12問・自己採点</div></div>
-      <div class="card addbtn" id="nbWeakBtn" style="margin:0;background:var(--tint-pink);"><div style="font-size:20px;">🔁</div><h3 style="color:#ff5d8f;margin:4px 0 2px;">×△だけ</h3><div style="font-size:10.5px;color:var(--sub);" id="nbWeakSub">復習対象 0問</div></div>
-      <div class="card addbtn" id="nbTechBtn" style="margin:0;"><div style="font-size:20px;">📐</div><h3 style="margin:4px 0 2px;">記述の型</h3><div style="font-size:10.5px;color:var(--sub);">7か条＋時間配分</div></div>
-      <div class="card addbtn" id="nbTopicBtn" style="margin:0;"><div style="font-size:20px;">🗂️</div><h3 style="margin:4px 0 2px;">頻出テーマ</h3><div style="font-size:10.5px;color:var(--sub);">12テーマ早見表</div></div>
+      <div class="card addbtn" id="enAddBtn" style="margin:0;background:var(--tint-blue);"><div style="font-size:20px;">＋</div><h3 style="color:#3b6ef5;margin:4px 0 2px;">単語を追加</h3><div style="font-size:10.5px;color:var(--sub);">1語ずつ／まとめて貼り付け</div></div>
+      <div class="card addbtn" id="enListBtn" style="margin:0;"><div style="font-size:20px;">🗂️</div><h3 style="margin:4px 0 2px;">カード一覧</h3><div style="font-size:10.5px;color:var(--sub);">編集・削除・全部まわす</div></div>
     </div>
-    <div style="font-size:11px;font-weight:800;color:var(--sub);margin:4px 2px 8px;letter-spacing:.05em;">知識の確認（一問一答）</div>
-    <div class="focus" id="nqStartCard" style="background:linear-gradient(135deg,#7c4dff,#3b6ef5);">
-      <div class="k">NW SPECIALIST QUIZ</div>
-      <div class="big">▶ 一問一答（用語の確認）</div>
-      <div class="meta"><span id="nqChipToday">今日 0問</span><span id="nqChipBank"></span></div>
+    <div class="card">
+      <h3>⏱ 学習ログ</h3>
+      <div style="font-size:11px;color:var(--t3);margin-bottom:8px;">やったことを選んで、時間をタップすると今日に加算されます</div>
+      <div class="typesel" id="enWhatSel" style="margin-bottom:10px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="savebtn enMin" data-m="10" style="font-size:13px;padding:12px 4px;">＋10分</button>
+        <button class="savebtn enMin" data-m="15" style="font-size:13px;padding:12px 4px;">＋15分</button>
+        <button class="savebtn enMin" data-m="30" style="font-size:13px;padding:12px 4px;">＋30分</button>
+        <button class="savebtn" id="enMinCustom" style="font-size:13px;padding:12px 4px;background:var(--chip);color:var(--ink);">任意</button>
+      </div>
+      <div id="enTodayLog" style="font-size:11.5px;color:var(--t2);line-height:1.7;margin-top:10px;"></div>
     </div>
-    <div class="card addbtn" id="nqReviewBtn" style="background:var(--tint-pink);"><h3 style="color:#ff5d8f;margin:0;">🔁 苦手だけ復習 <span id="nqWeakN" style="font-size:11px;font-weight:600;"></span></h3></div>
     <div class="card">
       <h3>学習記録 📊</h3>
       <div style="display:flex;gap:12px;text-align:center;">
-        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#7c4dff;" id="nqTotal">0</div><div style="font-size:10px;color:var(--sub);">通算解答</div></div>
-        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#19c37d;" id="nqRate">-%</div><div style="font-size:10px;color:var(--sub);">通算正答率</div></div>
-        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#ff7a00;" id="nqStreak">0</div><div style="font-size:10px;color:var(--sub);">連続学習日</div></div>
+        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#3b6ef5;" id="enToday">0</div><div style="font-size:10px;color:var(--sub);">今日（分）</div></div>
+        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#7c4dff;" id="enWeek">0</div><div style="font-size:10px;color:var(--sub);">直近7日（分）</div></div>
+        <div style="flex:1;"><div style="font-size:26px;font-weight:800;color:#ff7a00;" id="enStreak">0</div><div style="font-size:10px;color:var(--sub);">連続学習日</div></div>
       </div>
+      <div id="enBars" style="display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:14px;"></div>
+      <div style="text-align:center;font-size:10.5px;color:var(--sub);margin-top:8px;" id="enTotal">通算 0時間</div>
     </div>
-    <div class="card"><h3>分野別の正答率</h3><div id="nqCatList"></div></div>
-    <div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin:2px 0 4px;">過去問はIPA公開の令和3〜7年度 午後Ⅰ・午後Ⅱをそのまま使う</div>
   </div>
 
   <!-- DETAIL -->
@@ -437,7 +440,7 @@
 </div>
 
 <script>
-const APP_VERSION='2.7';
+const APP_VERSION='2.8';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
@@ -674,7 +677,7 @@ function monthForm(k){
   const mo=findMonth(k);
   push(`${ymLabel(k)}のプラン`,
     fld('moC','今月のコンセプト（ひとこと）',mo?mo.c:'',false,'例）土台を固める')+
-    fld('moDo','やること（1行に1つ）',(mo&&mo.do||[]).join('\n'),true,'例）\nネスペ 朝30分\n月1 成長記録')+
+    fld('moDo','やること（1行に1つ）',(mo&&mo.do||[]).join('\n'),true,'例）\n英語 朝15分\n月1 成長記録')+
     fld('moDont','やめること（1行に1つ）',(mo&&mo.dont||[]).join('\n'),true,'例）\n22時以降のスマホ')+
     `<button class="savebtn" id="moSave">保存する</button>`+(mo?`<div class="delbtn" id="moDel">この月のプランを削除</div>`:''),
     ()=>{
@@ -1548,326 +1551,165 @@ function metricForm(i){
     });
 }
 
-/* ========== ネスペ一問一答 ========== */
-const NQ_CATS=[['基礎','#3b6ef5'],['ルーティング','#7c4dff'],['LAN・スイッチ','#19c37d'],['セキュリティ','#ff5d8f'],['無線','#ff9f0a'],['設計・運用','#e2682f']];
-const NQ=[
-/* --- 基礎 --- */
-{c:'基礎',q:'OSI参照モデルで、ルータが主に動作する層はどれか。',ch:['データリンク層','ネットワーク層','トランスポート層','セッション層'],a:1,ex:'ルータはIPアドレスを基に経路制御を行うネットワーク層（第3層）の装置。L2スイッチはデータリンク層。'},
-{c:'基礎',q:'コネクションレス型で、リアルタイム性を重視する通信に適したプロトコルはどれか。',ch:['TCP','UDP','SCTP','ICMP'],a:1,ex:'UDPは確認応答や再送を行わないため低遅延。音声・映像配信やDNS問い合わせに使われる。'},
-{c:'基礎',q:'MTUが1500バイトのイーサネット環境における、TCPのMSSの典型値はどれか。',ch:['1500バイト','1480バイト','1460バイト','1400バイト'],a:2,ex:'MSS＝MTU(1500)−IPヘッダ(20)−TCPヘッダ(20)＝1460バイト。'},
-{c:'基礎',q:'ARPの役割として適切なものはどれか。',ch:['MACアドレスからIPアドレスを解決する','IPアドレスからMACアドレスを解決する','ホスト名からIPアドレスを解決する','IPアドレスを動的に割り当てる'],a:1,ex:'ARPは宛先IPアドレスに対応するMACアドレスをブロードキャストで問い合わせる。逆はRARP、名前解決はDNS、動的割当はDHCP。'},
-{c:'基礎',q:'pingコマンドが利用しているプロトコルはどれか。',ch:['SNMP','ICMP','IGMP','ARP'],a:1,ex:'pingはICMPのエコー要求／エコー応答で到達性を確認する。'},
-{c:'基礎',q:'IPv6アドレスの長さは何ビットか。',ch:['32ビット','64ビット','128ビット','256ビット'],a:2,ex:'IPv6は128ビット。IPv4の32ビットに比べ広大なアドレス空間を持つ。'},
-{c:'基礎',q:'TCPコネクション確立時のパケット交換の正しい順序はどれか。',ch:['SYN → ACK → SYN/ACK','SYN → SYN/ACK → ACK','ACK → SYN → SYN/ACK','SYN/ACK → SYN → ACK'],a:1,ex:'3ウェイハンドシェイク：クライアントSYN → サーバSYN/ACK → クライアントACK。'},
-{c:'基礎',q:'ウェルノウンポート443番を使用するプロトコルはどれか。',ch:['HTTP','HTTPS','SSH','SMTP'],a:1,ex:'443はHTTPS(HTTP over TLS)。HTTP=80、SSH=22、SMTP=25。'},
-/* --- ルーティング --- */
-{c:'ルーティング',q:'OSPFのメトリックとして使用されるものはどれか。',ch:['ホップ数','コスト（帯域幅ベース）','遅延時間','パス属性'],a:1,ex:'OSPFは帯域幅から算出したコストの合計が最小の経路を選ぶ。ホップ数はRIP、パス属性はBGP。'},
-{c:'ルーティング',q:'BGPのルーティング方式の分類として適切なものはどれか。',ch:['ディスタンスベクタ型','リンクステート型','パスベクトル型','ハイブリッド型'],a:2,ex:'BGPは経由ASのリスト（ASパス）で経路を判断するパスベクトル型。OSPFはリンクステート型、RIPはディスタンスベクタ型。'},
-{c:'ルーティング',q:'RIPで到達可能とみなされる最大ホップ数はどれか。',ch:['15','16','32','255'],a:0,ex:'RIPは15ホップまで。16は到達不能（無限大）を意味する。'},
-{c:'ルーティング',q:'OSPFでDR／BDRを選出する主な目的はどれか。',ch:['ルータの負荷分散','LSA交換の効率化','経路の暗号化','デフォルトルートの生成'],a:1,ex:'マルチアクセスネットワークでは全ルータ同士の隣接関係を作らず、DR/BDR経由でLSAを交換し数を削減する。'},
-{c:'ルーティング',q:'ルーティングテーブルに複数の経路候補がある場合、最優先されるものはどれか。',ch:['メトリックが最小の経路','プレフィックス長が最も長い経路','最後に学習した経路','管理距離が最大の経路'],a:1,ex:'ロンゲストマッチ（最長プレフィックス一致）が最優先。その後にプロトコルの優先度やメトリックで比較する。'},
-{c:'ルーティング',q:'デフォルトルートの表記として正しいものはどれか。',ch:['0.0.0.0/0','255.255.255.255/32','127.0.0.1/8','0.0.0.0/32'],a:0,ex:'0.0.0.0/0はすべての宛先にマッチする経路。ロンゲストマッチで他に該当がない場合に使われる。'},
-{c:'ルーティング',q:'VRRPの主な目的はどれか。',ch:['負荷分散','デフォルトゲートウェイの冗長化','経路情報の交換','VLAN間ルーティング'],a:1,ex:'VRRPは複数のルータで仮想IPを共有し、マスタ障害時にバックアップが引き継ぐことでGWを冗長化する。'},
-{c:'ルーティング',q:'AS（自律システム）間の経路制御に使用されるプロトコルはどれか。',ch:['OSPF','RIP','BGP','IS-IS'],a:2,ex:'AS間はEGPであるBGP（BGP4）を使用。OSPF/RIP/IS-ISはAS内部用のIGP。'},
-/* --- LAN・スイッチ --- */
-{c:'LAN・スイッチ',q:'異なるVLAN間で通信するために必要な装置はどれか。',ch:['L2スイッチ','リピータハブ','L3スイッチまたはルータ','ブリッジ'],a:2,ex:'VLANはブロードキャストドメインを分割するため、VLAN間の通信にはレイヤ3の中継が必要。'},
-{c:'LAN・スイッチ',q:'IEEE 802.1Qが規定しているものはどれか。',ch:['リンクアグリゲーション','VLANタギング','スパニングツリー','ポート認証'],a:1,ex:'802.1QはイーサネットフレームにVLANタグを挿入する規格。トランクポートで複数VLANを多重化できる。'},
-{c:'LAN・スイッチ',q:'スパニングツリープロトコル（STP）の主な目的はどれか。',ch:['帯域幅の拡大','ループの防止','VLANの拡張','通信の暗号化'],a:1,ex:'STPは冗長構成のL2ネットワークで一部ポートをブロックし、ブロードキャストストームの原因となるループを防ぐ。'},
-{c:'LAN・スイッチ',q:'複数の物理リンクを束ねて1本の論理リンクとして扱う技術はどれか。',ch:['スパニングツリー','リンクアグリゲーション','ポートミラーリング','カスケード接続'],a:1,ex:'リンクアグリゲーション（IEEE 802.3ad、LACP）は帯域拡大と冗長化を同時に実現する。'},
-{c:'LAN・スイッチ',q:'L2スイッチがMACアドレステーブルを学習する方法はどれか。',ch:['受信フレームの宛先MACを記録','受信フレームの送信元MACを記録','ARP要求を定期送信','管理者が手動登録'],a:1,ex:'スイッチは受信フレームの送信元MACと受信ポートを対応付けて学習し、以後のフレームを該当ポートだけに転送する。'},
-{c:'LAN・スイッチ',q:'ブロードキャストドメインを分割できるものはどれか。',ch:['リピータハブ','L2スイッチ','VLAN','ブリッジ'],a:2,ex:'L2スイッチやブリッジが分割するのはコリジョンドメイン。ブロードキャストドメインの分割はVLANまたはルータ。'},
-{c:'LAN・スイッチ',q:'LANケーブル経由で機器に電力を供給する規格はどれか。',ch:['IEEE 802.3af','IEEE 802.1X','IEEE 802.11ac','IEEE 802.1D'],a:0,ex:'PoEはIEEE 802.3af（〜15.4W）、802.3at（PoE+、〜30W）。無線APやIP電話への給電に使われる。'},
-{c:'LAN・スイッチ',q:'ポートミラーリングの主な用途はどれか。',ch:['帯域幅の拡大','通信の暗号化','トラフィックの監視・解析','ループの防止'],a:2,ex:'特定ポートの通信を複製して監視用ポートに転送し、パケットキャプチャやIDSでの解析に利用する。'},
-/* --- セキュリティ --- */
-{c:'セキュリティ',q:'TLSにおいてサーバの正当性を確認する仕組みはどれか。',ch:['共通鍵の事前共有','サーバ証明書の検証','IPアドレスの逆引き','MACアドレス認証'],a:1,ex:'クライアントはCAが署名したサーバ証明書を検証し、接続先の正当性を確認する。'},
-{c:'セキュリティ',q:'IPsecのESPが提供する機能はどれか。',ch:['認証のみ','暗号化のみ','暗号化と認証','鍵交換'],a:2,ex:'ESPはペイロードの暗号化に加え認証も提供。AHは認証のみ、鍵交換はIKEが担う。'},
-{c:'セキュリティ',q:'DMZを設置する主な目的はどれか。',ch:['社内LANの高速化','公開サーバを内部LANから分離する','無線LANの暗号化','経路の冗長化'],a:1,ex:'公開サーバが侵害されても内部LANへ被害が及びにくいよう、FWで区切られた中間セグメントに配置する。'},
-{c:'セキュリティ',q:'DNSキャッシュポイズニングへの対策として有効なものはどれか。',ch:['DNSSEC','DNSラウンドロビン','ダイナミックDNS','DNSフォワーダ'],a:0,ex:'DNSSECはリソースレコードにデジタル署名を付与し、応答の改ざんを検知できる。'},
-{c:'セキュリティ',q:'WPA3で新たに採用された鍵交換方式はどれか。',ch:['WEP','TKIP','SAE','PSKの平文交換'],a:2,ex:'SAE（Simultaneous Authentication of Equals）は辞書攻撃に強く、WPA2-PSKの弱点を改善した。'},
-{c:'セキュリティ',q:'ステートフルインスペクション型FWの特徴はどれか。',ch:['パケットを1つずつ独立に検査する','通信セッションの状態を追跡して判断する','アプリケーション層の内容を書き換える','すべての通信を暗号化する'],a:1,ex:'コネクションの状態表を保持し、確立済み通信の戻りパケットを動的に許可する。'},
-{c:'セキュリティ',q:'SPF（Sender Policy Framework）で確認できるものはどれか。',ch:['メール本文の改ざん','送信元IPアドレスがドメインの正規サーバか','添付ファイルのウイルス','メールの暗号化強度'],a:1,ex:'SPFはDNSに登録された送信許可IPリストと実際の送信元IPを照合する送信ドメイン認証。本文の署名検証はDKIM。'},
-{c:'セキュリティ',q:'SYNフラッド攻撃の説明として適切なものはどれか。',ch:['大量のICMPエコー要求を送る','TCP接続要求を大量に送り資源を枯渇させる','DNS応答を偽装する','ARPテーブルを汚染する'],a:1,ex:'SYNだけ送ってACKを返さず、サーバに半開き接続を大量に作らせるDoS攻撃。SYNクッキーなどで対策する。'},
-/* --- 無線 --- */
-{c:'無線',q:'IEEE 802.11axの通称はどれか。',ch:['Wi-Fi 4','Wi-Fi 5','Wi-Fi 6','Wi-Fi 7'],a:2,ex:'802.11ax=Wi-Fi 6。11n=Wi-Fi 4、11ac=Wi-Fi 5、11be=Wi-Fi 7。'},
-{c:'無線',q:'2.4GHz帯の特徴として適切なものはどれか。',ch:['干渉が少なく高速','障害物に強く到達距離が長いが干渉が多い','屋外利用が禁止されている','チャネル数が5GHz帯より多い'],a:1,ex:'2.4GHz帯は電子レンジやBluetoothと干渉しやすいが、波長が長く障害物を回り込みやすい。'},
-{c:'無線',q:'無線LANのCSMA/CAの動作として適切なものはどれか。',ch:['衝突を検知したら再送する','送信前にキャリア検知し、ランダム時間待って衝突を回避する','トークンを持つ端末だけが送信する','常に全二重で通信する'],a:1,ex:'無線では衝突検知が困難なため、送信前の待機（バックオフ）で衝突を回避するCSMA/CAを使う。有線のCSMA/CDとの違いに注意。'},
-{c:'無線',q:'2.4GHz帯で互いに干渉しないチャネルの組み合わせはどれか。',ch:['1・2・3','1・6・11','2・4・6','5・10・14'],a:1,ex:'各チャネルは約22MHz幅を占有するため、5チャネル以上離れた1・6・11の組み合わせが定番。'},
-{c:'無線',q:'SSIDステルス機能の説明として適切なものはどれか。',ch:['通信を暗号化する','ビーコンでSSIDを通知しない','MACアドレスを隠す','電波出力を下げる'],a:1,ex:'APがビーコンにSSIDを含めない機能。ただしプローブ応答等から知られ得るため、セキュリティ効果は限定的。'},
-{c:'無線',q:'チャネルボンディングの目的はどれか。',ch:['干渉の低減','複数チャネルを束ねた高速化','省電力化','認証の強化'],a:1,ex:'隣接チャネルを束ねて帯域幅を40/80/160MHzに広げ、スループットを向上させる。'},
-{c:'無線',q:'WPA2/WPA3エンタープライズモードで使用される認証の仕組みはどれか。',ch:['事前共有鍵（PSK）','IEEE 802.1XとRADIUS','WEPキー','MACアドレスフィルタリングのみ'],a:1,ex:'エンタープライズモードは802.1X（EAP）でユーザごとに認証し、認証サーバにRADIUSを用いる。'},
-{c:'無線',q:'無線LANローミングの説明として適切なものはどれか。',ch:['異なるSSID間を自動で切り替える','同一SSIDのAP間を移動しながら通信を継続する','電波の届かない場所で通信する','APを介さず端末同士で直接通信する'],a:1,ex:'同一SSID・同一セキュリティ設定のAP間で接続を切り替えて通信を維持する。端末間直接通信はアドホックモード。'},
-/* --- 設計・運用 --- */
-{c:'設計・運用',q:'SNMPで機器から管理サーバへ非同期にイベントを通知するメッセージはどれか。',ch:['GetRequest','SetRequest','Trap','GetNextRequest'],a:2,ex:'Trapはエージェント側から自発的に送る通知。Get/Setはマネージャからのポーリング操作。'},
-{c:'設計・運用',q:'NTPの目的はどれか。',ch:['名前解決','時刻同期','経路制御','ファイル転送'],a:1,ex:'NTPは階層構造（stratum）でサーバから正確な時刻を取得し、ログ解析等に不可欠な時刻同期を行う。'},
-{c:'設計・運用',q:'各機器のログをネットワーク経由で一元収集する仕組みはどれか。',ch:['syslog','SNMP Get','NetFlow','telnet'],a:0,ex:'syslogはファシリティとシビアリティを付けてログをsyslogサーバへ転送する標準的な仕組み。'},
-{c:'設計・運用',q:'QoSの優先制御でIPヘッダ中の優先度指定に使われるフィールドはどれか。',ch:['TTL','DSCP','チェックサム','識別子'],a:1,ex:'DSCP（ToSフィールドの上位6ビット）でクラス分けし、ルータが優先転送や帯域制御を行う。'},
-{c:'設計・運用',q:'NAPT（IPマスカレード）の説明として適切なものはどれか。',ch:['IPアドレスを1対1で変換する','複数のプライベートIPを1つのグローバルIPで共有し、ポート番号で識別する','MACアドレスを変換する','ドメイン名をIPアドレスに変換する'],a:1,ex:'NAPTはIPアドレス＋ポート番号を変換し、1つのグローバルIPで多数の端末が同時に外部通信できる。1対1変換はNAT。'},
-{c:'設計・運用',q:'DHCPリレーエージェントが必要になるのはどのような場合か。',ch:['DHCPサーバと端末が同一セグメントにある場合','DHCPサーバが別セグメントにある場合','固定IPを使う場合','IPv6を使う場合'],a:1,ex:'DHCP DISCOVERはブロードキャストでルータを越えられないため、リレーエージェントがユニキャストでサーバへ中継する。'},
-{c:'設計・運用',q:'SDNの特徴として適切なものはどれか。',ch:['制御プレーンとデータプレーンを分離し、ソフトウェアで集中制御する','すべての機器を手動で設定する','物理配線を自動で変更する','暗号化を必須とする'],a:0,ex:'SDNはコントローラが経路制御（制御プレーン）を集中管理し、スイッチは転送（データプレーン）に専念する。OpenFlowが代表例。'},
-{c:'設計・運用',q:'サーバ負荷分散装置（LB）のヘルスチェックの目的はどれか。',ch:['サーバの時刻を同期する','障害サーバを検知して振り分け対象から外す','通信を暗号化する','ログを収集する'],a:1,ex:'定期的な死活監視（L3/L4/L7チェック）で異常サーバを検出し、正常なサーバだけにトラフィックを振り分ける。'}
-];
-function nqData(){ if(!store.nq) store.nq={log:{},days:{}}; if(!store.nq.log) store.nq.log={}; if(!store.nq.days) store.nq.days={}; return store.nq; }
-function nqShuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function nqWeakIds(){ const d=nqData(); return NQ.map((q,i)=>i).filter(i=>{ const l=d.log[i]; return l&&l.w>0&&l.w>=l.c; }); }
-function nqStreak(){ const d=nqData(); let s=0,i=0; if(!d.days[today()]) i=1; for(;;i++){ if(d.days[dateOffset(-i)]) s++; else break; } return s; }
-function nqRecord(qi,ok){
-  const d=nqData();
-  const l=d.log[qi]||{c:0,w:0}; ok?l.c++:l.w++; l.last=today(); d.log[qi]=l;
-  const day=d.days[today()]||{n:0,ok:0}; day.n++; if(ok)day.ok++; d.days[today()]=day;
-  save(store);
+/* ========== 英語学習（単語カード＋学習ログ） v2.8 ========== */
+/* データ：store.en={cards:[{id,w,m,ex,src,added,box,due,ok,ng}], log:{日付:{min,items:[{t,m}]}}} */
+const EN_GAP=[0,1,3,7,14,30];   // ボックス(1〜5)ごとの次回までの日数。box5で「定着」
+const EN_WHAT=['通信ニュース英語','単語カード','リスニング','音読・シャドーイング','英会話','その他'];
+let enWhat=EN_WHAT[0];
+function enData(){ if(!store.en) store.en={cards:[],log:{}}; if(!store.en.cards) store.en.cards=[]; if(!store.en.log) store.en.log={}; return store.en; }
+function enDue(){ const t=today(); return enData().cards.filter(c=>(c.due||'')<=t); }
+function enDayMin(d){ const l=enData().log[d]; return l?l.min||0:0; }
+function enStudied(d){ const l=enData().log[d]; return !!(l&&((l.min||0)>0||(l.cards||0)>0)); }
+function enStreak(){ let s=0,i=0; if(!enStudied(today())) i=1; for(;;i++){ if(enStudied(dateOffset(-i))) s++; else break; } return s; }
+function enAddMin(m,what){
+  const d=enData(), t=today(); const l=d.log[t]||{min:0,items:[]};
+  l.min=(l.min||0)+m; l.items=l.items||[]; l.items.push({t:what,m}); d.log[t]=l;
+  save(store); renderStudy(); updateHome(); toast(`⏱ ${what} ${m}分を記録`);
 }
-
-let qz=null;
-function qzSet(html,bind){ const s=stack[stack.length-1]; if(!s)return; s.html=html; s.bind=bind; renderTop(); }
-function startQuiz(cat,n,reviewOnly){
-  let pool=NQ.map((q,i)=>i);
-  if(reviewOnly) pool=nqWeakIds();
-  else if(cat&&cat!=='all') pool=pool.filter(i=>NQ[i].c===cat);
-  if(!pool.length){ toast(reviewOnly?'苦手な問題はありません 🎉':'対象の問題がありません'); return; }
+function enNewCard(w,m,ex,src){ return {id:uid('e'),w,m,ex:ex||'',src:src||'',added:today(),box:1,due:today(),ok:0,ng:0}; }
+/* 「word - 意味」「word：意味」「word<TAB>意味」を1行1語で解釈 */
+function enParseBulk(txt){
+  return txt.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{
+    const m=s.match(/^(.+?)\s*(?:\t|：|:|\s[-–—=]\s|\s\/\s)\s*(.+)$/);
+    return m?{w:m[1].trim(),m:m[2].trim()}:null;
+  }).filter(Boolean);
+}
+function enAddForm(){
+  let mode='one';
+  const src=`通信ニュース英語 ${fmtDate(today())}`;
+  push('単語を追加',
+    `<div class="typesel" id="enMode" style="margin-bottom:12px;"><span class="on" data-k="one">1語ずつ</span><span data-k="bulk">まとめて貼り付け</span></div>`+
+    `<div id="enOne">`+fld('enW','英単語・フレーズ','',false,'例）spectrum allocation')+fld('enM','意味','',false,'例）周波数の割り当て')+
+      fld('enEx','例文（任意）','',true,'例）The regulator announced a new spectrum allocation.')+`</div>`+
+    `<div id="enBulk" style="display:none;">`+fld('enB','1行に1語（「単語 - 意味」の形）','',true,'spectrum allocation - 周波数の割り当て\nbackhaul - 基地局と中核網をつなぐ回線\nlatency - 遅延')+
+      `<div style="font-size:10.5px;color:var(--t3);margin:-4px 0 10px;">区切りは「 - 」「：」「タブ」のどれでもOK。通信ニュース英語の単語リストをそのまま貼れます</div></div>`+
+    fld('enSrc','出典（任意）',src,false,'')+
+    `<button class="savebtn" id="enSave">追加する</button>`,
+    ()=>{
+      document.querySelectorAll('#enMode span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#enMode span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); mode=s.dataset.k;
+        $('#enOne').style.display=mode==='one'?'block':'none'; $('#enBulk').style.display=mode==='bulk'?'block':'none'; });
+      $('#enSave').onclick=()=>{
+        const d=enData(), s=$('#enSrc').value.trim();
+        if(mode==='one'){
+          const w=$('#enW').value.trim(), m=$('#enM').value.trim();
+          if(!w||!m){ toast('単語と意味を入力してください'); return; }
+          d.cards.unshift(enNewCard(w,m,$('#enEx').value.trim(),s)); save(store);
+          $('#enW').value=''; $('#enM').value=''; $('#enEx').value=''; $('#enW').focus();
+          renderStudy(); toast(`「${w}」を追加しました（続けて入力できます）`);
+        }else{
+          const list=enParseBulk($('#enB').value);
+          if(!list.length){ toast('「単語 - 意味」の形で1行ずつ入力してください'); return; }
+          const have=new Set(d.cards.map(c=>c.w.toLowerCase()));
+          const add=list.filter(x=>!have.has(x.w.toLowerCase()));
+          add.reverse().forEach(x=>d.cards.unshift(enNewCard(x.w,x.m,'',s))); save(store);
+          renderStudy(); closeDetail(); toast(`${add.length}語を追加しました`+(list.length>add.length?`（重複${list.length-add.length}語はスキップ）`:''));
+        }
+      };
+    });
+}
+let ez=null;
+function enStart(all){
+  const pool=all?enData().cards.slice():enDue();
+  if(!pool.length){ toast(enData().cards.length?'今日の復習は完了です 🎉':'まず単語を追加しましょう'); if(!enData().cards.length) enAddForm(); return; }
   nqShuffle(pool);
-  qz={qs:pool.slice(0,n), i:0, ok:0, cat, review:reviewOnly};
-  push('ネスペ一問一答','',null);
-  qzQuestion();
+  ez={qs:pool.slice(0,all?30:50), i:0, ok:0};
+  push('単語カード','',null); enCard();
 }
-function qzQuestion(){
-  const qi=qz.qs[qz.i], q=NQ[qi];
-  const cc=(NQ_CATS.find(x=>x[0]===q.c)||['','#3b6ef5'])[1];
-  const order=nqShuffle([0,1,2,3]);
+function nqShuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function qzSet(html,bind){ const s=stack[stack.length-1]; if(!s)return; s.html=html; s.bind=bind; renderTop(); }
+function enCard(){
+  const c=ez.qs[ez.i];
   qzSet(
-    `<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">`+
-      `<span style="font-size:11px;font-weight:800;color:${cc};background:${cc}18;border:1px solid ${cc}44;padding:4px 10px;border-radius:12px;">${esc(q.c)}</span>`+
-      `<span style="font-size:11px;color:var(--sub);font-weight:700;margin-left:auto;">${qz.i+1} / ${qz.qs.length} 問</span></div>`+
-    `<div class="card"><div style="font-size:14px;font-weight:700;line-height:1.7;">${esc(q.q)}</div></div>`+
-    order.map(o=>`<button class="savebtn nqc" data-o="${o}" style="background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:600;text-align:left;font-size:13px;line-height:1.5;margin-bottom:9px;">${esc(q.ch[o])}</button>`).join('')+
-    `<div id="nqFb"></div>`,
+    `<div style="text-align:right;font-size:11px;color:var(--sub);font-weight:700;margin-bottom:10px;">${ez.i+1} / ${ez.qs.length} 枚　📦 ボックス${c.box}</div>`+
+    `<div class="card" style="text-align:center;padding:30px 16px;"><div style="font-size:22px;font-weight:800;line-height:1.4;">${esc(c.w)}</div>`+
+      `<div id="enBack" style="display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:14px;">`+
+        `<div style="font-size:16px;font-weight:700;color:#3b6ef5;">${esc(c.m)}</div>`+
+        (c.ex?`<div style="font-size:12px;color:var(--t2);line-height:1.6;margin-top:8px;font-style:italic;">${esc(c.ex)}</div>`:'')+
+        (c.src?`<div style="font-size:10px;color:var(--t3);margin-top:8px;">${esc(c.src)}</div>`:'')+`</div></div>`+
+    `<button class="savebtn" id="enFlip">意味を見る 👀</button>`+
+    `<div id="enJudge" style="display:none;gap:8px;"><button class="savebtn" id="enNg" style="background:#ff5d8f;">😵 まだ</button><button class="savebtn" id="enOk" style="background:#19c37d;">😊 覚えた</button></div>`,
     ()=>{
-      document.querySelectorAll('.nqc').forEach(b=>b.onclick=()=>{
-        const sel=+b.dataset.o, ok=sel===q.a;
-        nqRecord(qi,ok); if(ok)qz.ok++;
-        document.querySelectorAll('.nqc').forEach(x=>{
-          x.disabled=true; const o=+x.dataset.o;
-          if(o===q.a){ x.style.background='#19c37d'; x.style.color='#fff'; x.style.borderColor='#19c37d'; }
-          else if(o===sel){ x.style.background='#ff5d8f'; x.style.color='#fff'; x.style.borderColor='#ff5d8f'; }
-          else x.style.opacity='.55';
-        });
-        $('#nqFb').innerHTML=
-          `<div class="card" style="background:${ok?'var(--tint-green)':'var(--tint-pink)'};">`+
-          `<h3 style="color:${ok?'#15a06a':'#e0447a'};">${ok?'⭕ 正解！':'❌ 不正解…'}</h3>`+
-          `<div style="font-size:12px;color:var(--t1);line-height:1.75;">${esc(q.ex)}</div></div>`+
-          `<button class="savebtn" id="nqNext">${qz.i+1<qz.qs.length?'次の問題へ →':'結果を見る 🏁'}</button>`;
-        $('#nqNext').onclick=()=>{ qz.i++; qz.i<qz.qs.length?qzQuestion():qzResult(); };
-        DB.scrollTop=DB.scrollHeight;
-      });
+      $('#enFlip').onclick=()=>{ $('#enBack').style.display='block'; $('#enFlip').style.display='none'; $('#enJudge').style.display='flex'; };
+      const judge=ok=>{
+        if(ok){ c.ok=(c.ok||0)+1; c.box=Math.min(5,(c.box||1)+1); ez.ok++; } else { c.ng=(c.ng||0)+1; c.box=1; }
+        c.due=dateOffset(ok?EN_GAP[c.box]:1); c.last=today();
+        const d=enData(), t=today(); const l=d.log[t]||{min:0,items:[]}; l.cards=(l.cards||0)+1; d.log[t]=l;
+        save(store);
+        ez.i++; ez.i<ez.qs.length?enCard():enResult();
+      };
+      $('#enOk').onclick=()=>judge(true); $('#enNg').onclick=()=>judge(false);
     });
 }
-function qzResult(){
-  const n=qz.qs.length, ok=qz.ok, r=Math.round(ok/n*100);
-  const msg=r===100?'全問正解！素晴らしい 🎉':r>=80?'いい調子！合格圏です 💪':r>=50?'あと少し。解説を読み返そう 📖':'苦手を発見できたのが収穫。復習で伸びる 🌱';
-  const {cat,review}=qz;
+function enResult(){
+  const n=ez.qs.length, ok=ez.ok;
   qzSet(
-    `<div class="dhero" style="background:linear-gradient(135deg,#7c4dff,#3b6ef5);text-align:center;">`+
-      `<div style="font-size:40px;">${r>=80?'🏆':r>=50?'📘':'🌱'}</div>`+
-      `<div class="rn" style="font-size:30px;">${ok} / ${n} 問正解</div><div class="ab">正答率 ${r}%</div></div>`+
-    `<div class="card"><div style="font-size:13px;line-height:1.7;text-align:center;font-weight:700;">${msg}</div></div>`+
-    `<button class="savebtn" id="nqAgain" style="margin-bottom:9px;">🔄 もう一度（同じ条件）</button>`+
-    `<button class="savebtn" id="nqClose" style="background:var(--chip);color:var(--ink);">閉じる</button>`,
-    ()=>{
-      $('#nqAgain').onclick=()=>{ closeDetail(); startQuiz(cat,n,review); };
-      $('#nqClose').onclick=()=>{ closeDetail(); };
-    });
+    `<div class="dhero" style="background:linear-gradient(135deg,#0b6e8a,#3b6ef5);text-align:center;">`+
+      `<div style="font-size:40px;">${ok===n?'🏆':'📘'}</div><div class="rn" style="font-size:28px;">${ok} / ${n} 枚 覚えた</div>`+
+      `<div class="ab">「まだ」のカードは明日また出ます</div></div>`+
+    `<button class="savebtn" id="enLog" style="margin-bottom:9px;">⏱ 単語カード 10分を記録して閉じる</button>`+
+    `<button class="savebtn" id="enClose" style="background:var(--chip);color:var(--ink);">閉じる</button>`,
+    ()=>{ $('#enLog').onclick=()=>{ closeDetail(); enAddMin(10,'単語カード'); }; $('#enClose').onclick=()=>closeDetail(); });
   renderStudy(); updateHome();
 }
-function quizSetup(){
-  let cat='all', num=5;
-  const cats=[['all','🌐 全分野']].concat(NQ_CATS.map(c=>[c[0],c[0]]));
-  push('出題設定',
-    `<div class="field"><label>分野</label><div class="typesel" id="nqCatSel">`+
-      cats.map(c=>`<span class="${c[0]==='all'?'on':''}" data-k="${c[0]}">${c[1]}</span>`).join('')+`</div></div>`+
-    `<div class="field"><label>問題数</label><div class="typesel" id="nqNumSel">`+
-      [5,10,20].map(x=>`<span class="${x===5?'on':''}" data-k="${x}">${x}問</span>`).join('')+`</div></div>`+
-    `<button class="savebtn" id="nqGo">スタート 🚀</button>`+
-    `<div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin-top:12px;">間違えた問題は「苦手だけ復習」に自動で溜まります</div>`,
+function enList(){
+  const cards=enData().cards;
+  push(`カード一覧（${cards.length}枚）`,
+    `<button class="savebtn" id="enAll" style="margin-bottom:12px;">🔁 全カードからランダムに30枚まわす</button>`+
+    (cards.length?cards.map(c=>`<div class="hrow enRow" data-id="${c.id}" style="cursor:pointer;"><span class="hnum" style="background:${c.box>=5?'#19c37d':'#3b6ef5'};">${c.box}</span>`+
+      `<div class="t"><b>${esc(c.w)}</b><div style="font-size:11px;color:var(--t2);">${esc(c.m)}</div></div></div>`).join('')
+      :'<div class="empty">まだカードがありません</div>')+
+    `<div style="text-align:center;font-size:10.5px;color:#aeb4c0;margin-top:12px;">左の数字＝ボックス（1→5）。「覚えた」で上がり、5で定着</div>`,
     ()=>{
-      document.querySelectorAll('#nqCatSel span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#nqCatSel span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); cat=s.dataset.k; });
-      document.querySelectorAll('#nqNumSel span').forEach(s=>s.onclick=()=>{ document.querySelectorAll('#nqNumSel span').forEach(x=>x.classList.remove('on')); s.classList.add('on'); num=+s.dataset.k; });
-      $('#nqGo').onclick=()=>{ popN(1); startQuiz(cat,num,false); };
+      $('#enAll').onclick=()=>{ closeDetail(); enStart(true); };
+      document.querySelectorAll('.enRow').forEach(r=>r.onclick=()=>enEdit(r.dataset.id));
+    });
+}
+function enEdit(id){
+  const c=enData().cards.find(x=>x.id===id); if(!c) return;
+  push('カードを編集',
+    fld('eeW','英単語・フレーズ',c.w)+fld('eeM','意味',c.m)+fld('eeEx','例文',c.ex,true)+fld('eeSrc','出典',c.src)+
+    `<button class="savebtn" id="eeSave" style="margin-bottom:9px;">保存する</button>`+
+    `<button class="savebtn" id="eeReset" style="margin-bottom:9px;background:var(--chip);color:var(--ink);">ボックス1に戻す（覚え直す）</button>`+
+    `<button class="savebtn" id="eeDel" style="background:#ff5d8f;">削除</button>`,
+    ()=>{
+      $('#eeSave').onclick=()=>{ const w=$('#eeW').value.trim(), m=$('#eeM').value.trim(); if(!w||!m){ toast('単語と意味は必須です'); return; }
+        Object.assign(c,{w,m,ex:$('#eeEx').value.trim(),src:$('#eeSrc').value.trim()}); save(store); renderStudy(); popN(2); enList(); toast('保存しました'); };
+      $('#eeReset').onclick=()=>{ c.box=1; c.due=today(); save(store); renderStudy(); popN(2); enList(); toast('今日の復習に入れました'); };
+      $('#eeDel').onclick=()=>{ enData().cards=enData().cards.filter(x=>x.id!==id); save(store); renderStudy(); popN(2); enList(); toast('削除しました'); };
     });
 }
 function renderStudy(){
-  if(!$('#nqTotal')) return;
-  const d=nqData();
-  let tot=0, ok=0;
-  Object.values(d.days).forEach(x=>{ tot+=x.n; ok+=x.ok; });
-  $('#nqTotal').textContent=tot;
-  $('#nqRate').textContent=tot?Math.round(ok/tot*100)+'%':'-%';
-  $('#nqStreak').textContent=nqStreak();
-  const td=d.days[today()];
-  $('#nqChipToday').textContent=`今日 ${td?td.n:0}問`;
-  $('#nqChipBank').textContent=`収録 ${NQ.length}問`;
-  const wn=nqWeakIds().length;
-  $('#nqWeakN').textContent=wn?`（${wn}問）`:'（なし 🎉）';
-  $('#nqCatList').innerHTML=NQ_CATS.map(([c,col])=>{
-    let ct=0, co=0;
-    NQ.forEach((q,i)=>{ if(q.c===c){ const l=d.log[i]; if(l){ ct+=l.c+l.w; co+=l.c; } } });
-    const r=ct?Math.round(co/ct*100):0;
-    return `<div class="pbrow"><span class="n" style="width:86px;">${esc(c)}</span><div class="track"><div class="fill" style="width:${r}%;background:${col}"></div></div><span class="v">${ct?r+'%':'-'}</span></div>`;
-  }).join('');
+  if(!$('#enToday')) return;
+  const d=enData();
+  $('#enDueN').textContent=enDue().length;
+  $('#enChipCards').textContent=`カード ${d.cards.length}枚`;
+  $('#enChipMaster').textContent=`定着 ${d.cards.filter(c=>c.box>=5).length}枚`;
+  $('#enWhatSel').innerHTML=EN_WHAT.map(w=>`<span class="${w===enWhat?'on':''}" data-k="${w}">${w}</span>`).join('');
+  document.querySelectorAll('#enWhatSel span').forEach(s=>s.onclick=()=>{ enWhat=s.dataset.k; renderStudy(); });
+  const tl=d.log[today()];
+  $('#enTodayLog').innerHTML=tl&&tl.items&&tl.items.length
+    ? '今日：'+tl.items.map(x=>`${esc(x.t)} ${x.m}分`).join(' / ')+(tl.cards?` ／ カード${tl.cards}枚`:'')+` <span id="enUndo" style="color:#ff5d8f;cursor:pointer;font-weight:700;">↶取消</span>`
+    : (tl&&tl.cards?`今日：カード${tl.cards}枚`:'今日はまだ記録がありません');
+  if($('#enUndo')) $('#enUndo').onclick=()=>{ const it=tl.items.pop(); tl.min=Math.max(0,(tl.min||0)-it.m); save(store); renderStudy(); updateHome(); toast('直前の記録を取り消しました'); };
+  let wk=0; const bars=[];
+  for(let i=6;i>=0;i--){ const dd=dateOffset(-i), m=enDayMin(dd); wk+=m; bars.push([dd,m]); }
+  const mx=Math.max(30,...bars.map(b=>b[1]));
+  $('#enBars').innerHTML=bars.map(([dd,m])=>`<div style="flex:1;text-align:center;"><div style="height:${Math.round(m/mx*52)}px;min-height:${m?4:2}px;background:${m?'#3b6ef5':'var(--line)'};border-radius:5px;"></div><div style="font-size:9px;color:var(--sub);margin-top:3px;">${fmtDate(dd)}</div></div>`).join('');
+  $('#enToday').textContent=enDayMin(today());
+  $('#enWeek').textContent=wk;
+  $('#enStreak').textContent=enStreak();
+  const tot=Object.values(d.log).reduce((a,l)=>a+(l.min||0),0);
+  $('#enTotal').textContent=`通算 ${Math.floor(tot/60)}時間${tot%60}分`;
 }
-$('#nqStartCard').onclick=()=>quizSetup();
-$('#nqReviewBtn').onclick=()=>startQuiz(null,10,true);
-
-/* ========== ネスペ科目B（記述対策） ========== */
-const NB_PLAN=[
- ['フェーズ1 知識の総点検','10/23–10/31',[
-  ['2026-10-23','早見表：冗長化（VRRP・LAG）と経路制御（OSPF）。ドリルQ1〜Q2'],
-  ['2026-10-24','令和7年度 午後Ⅰ 問1（時間無制限）＋解説精読'],
-  ['2026-10-25','令和7年度 午後Ⅰ 問2＋問3。根拠箇所を本文にマーク'],
-  ['2026-10-26','早見表：BGP・DNS。ドリルQ3〜Q4'],
-  ['2026-10-27','早見表：負荷分散・TLS。ドリルQ5〜Q6'],
-  ['2026-10-28','早見表：VPN/IPsec・NAT。ドリルQ7'],
-  ['2026-10-29','早見表：無線LAN・802.1X。ドリルQ8'],
-  ['2026-10-30','早見表：メール認証・プロキシ・IPv6・VXLAN・QoS。ドリルQ9〜Q12'],
-  ['2026-10-31','令和6年度 午後Ⅰ 2問（初の時間計測90分）']]],
- ['フェーズ2 本番形式で回す','11/1–11/9',[
-  ['2026-11-01','令和6年度 午後Ⅱ 1問（120分計測）'],
-  ['2026-11-02','午後Ⅱの答え合わせ。外した設問を本文で根拠探し'],
-  ['2026-11-03','令和5年度 午後Ⅰ 2問（90分）※祝日'],
-  ['2026-11-04','答え合わせ＋ドリル×と△のやり直し'],
-  ['2026-11-05','令和5年度 午後Ⅰ 残り1問（40分）'],
-  ['2026-11-06','間違いノート作成：自分が落とすパターンを3つに絞る'],
-  ['2026-11-07','令和5年度 午後Ⅱ 1問（120分計測）'],
-  ['2026-11-08','令和4年度 午後Ⅰ 2問（90分）'],
-  ['2026-11-09','週末2本の答え合わせ']]],
- ['フェーズ3 弱点つぶしと調整','11/10–11/16',[
-  ['2026-11-10','弱点テーマ1つを早見表と過去問で深掘り'],
-  ['2026-11-11','令和4年度 午後Ⅱ 前半の設問だけ（60分）'],
-  ['2026-11-12','弱点テーマ2つ目。ドリル全問を字数どおり書き直し'],
-  ['2026-11-13','令和3年度 午後Ⅰ 2問（90分）最終通し'],
-  ['2026-11-14','答え合わせ＋間違いノート見直し'],
-  ['2026-11-15','前日：記述の型7か条と早見表だけ確認。早めに寝る'],
-  ['2026-11-16','🎯 本番（B-1 90分 → B-2 120分）']]]
-];
-const NB_RULES=[
- ['答えは本文の中にある。本文の言葉で書く','一般論ではなく、問題文・図・表の機器名や用語をそのまま使う。例：×「上位回線の障害を検知できないため」→ ○「L3SW1のVRRPがWAN側IFの障害を検知しないため」'],
- ['設問の語尾に合わせる','「理由は」→〜ため／「目的は」→〜するため／「内容は」→〜すること。'],
- ['字数は指定の8割以上を埋める','40字指定なら32字以上。短すぎる答案は要素が欠けている合図。'],
- ['「何が・どうなって・どうなる」の3要素','因果を1文に。主語（どの機器・どの通信）を省かない。'],
- ['図はまず自分のメモに写す','B-2は特に。経路・VLAN・IPを書き込みながら読むと後半で迷子にならない。'],
- ['穴埋めは即答、記述は後回し','空欄は1問1分。白紙は0点、要素1つでも書けば部分点の可能性。'],
- ['問題選択は5分以内','B-1は3問の構成図と設問1の空欄で決める。B-2は前半の設問が解けそうな方。']
-];
-const NB_TIME=[['B-1','問題選択','5分'],['','1問目（得意な方）','40分'],['','2問目','40分'],['','見直し・空欄埋め','5分'],['B-2','問題選択','10分'],['','本文通読＋構成図メモ','25分'],['','設問を順に解答','75分'],['','見直し・飛ばした記述','10分']];
-const NB_TOPICS=[
- ['VRRP・冗長化','★★★','マスタが切り替わらない理由／切り戻しの挙動','VRRPはLAN側の障害しか見ない→トラッキングでアップリンク監視し優先度を下げる。プリエンプト有無で切り戻しの有無が決まる。仮想MACで端末のARP更新が不要。'],
- ['リンクアグリゲーション・STP','★★','ループ原因／帯域と冗長の両立','STPは冗長リンクをブロックし片側が遊ぶ。LAG（LACP）は複数リンクを1本として両方使える。スタック構成で筐体をまたぐLAGが可能。'],
- ['OSPF','★★★','経路選択／コスト設計／エリア','コスト合計が最小の経路。コスト＝参照帯域÷IF帯域なので、10Gと1Gを区別するには参照帯域の変更が必要なことがある。等コストならECMP。'],
- ['BGP','★★','マルチホームでの上り／下り制御','上り（自AS→外）はLOCAL_PREFを高く。下り（外→自AS）はAS_PATHプリペンドで不利な回線側を長く見せる、またはMED。'],
- ['DNS','★★★','サーバ移転時の影響／権威とキャッシュ／DNSSEC','キャッシュDNSはTTL満了まで旧レコードを保持→移転前にTTLを短く。権威DNSとフルリゾルバの分離はポイズニング・踏み台対策。'],
- ['負荷分散（LB）','★★★','ヘルスチェック／セッション維持／送信元IP','L7ヘルスチェックはアプリ応答まで確認。送信元IPパーシステンスはプロキシ経由だと偏る→Cookie方式。クライアントIPはX-Forwarded-Forで渡す。'],
- ['TLS・証明書','★★','LBでのTLS終端／SNI／証明書チェーン','LBで終端するとサーバ負荷軽減とL7振り分けが可能。1つのIPで複数ドメインの証明書を使い分けるのがSNI。中間CA証明書の欠落で検証失敗。'],
- ['IPsec VPN・NAT','★★','NAT配下でのIPsec／拠点間VPN','ESPはポート番号を持たずNAPT変換不可→NATトラバーサル（UDP 4500）。IKEはUDP 500。トンネル上でルーティングを流すならGRE over IPsec等。'],
- ['無線LAN','★★','802.1X認証／ローミング／チャネル設計','EAP-TLSはクライアント証明書をRADIUSで検証。ローミング時の再認証遅延はPMKキャッシュや802.11r(FT)で短縮。2.4GHzは1/6/11ch。'],
- ['メール・送信ドメイン認証','★★','SPF／DKIM／DMARC','SPF：送信元ドメインのTXTを引き送信元IPを照合。DKIM：署名＋DNSの公開鍵で改ざん検知。DMARC：失敗時の扱いと報告先を宣言。'],
- ['プロキシ・PAC','★','社内宛てを直接通す／自動設定','PACで宛先ごとにDIRECTかPROXYを返す。配布はWPADやURL指定。プロキシ経由だとサーバから見える送信元はプロキシのIP。'],
- ['IPv6・VXLAN・QoS','★','アドレス自動設定／L2延伸／音声優先','SLAAC：RAのプレフィックス＋IF IDで自動生成。VXLAN：24ビットVNIで約1600万セグメント。音声はDSCP EFでマーキングし優先キュー。']
-];
-const NB_Q=[
- {t:'冗長化',s:'本社LANの出口に L3SW1（マスタ）と L3SW2（バックアップ）を置き、VRRPでデフォルトゲートウェイを冗長化している。L3SW1 と上位ルータ間のリンクが切れたが、端末の通信は L3SW2 経由に切り替わらず、インターネットに出られなくなった。',a:'切り替わらなかった理由と、それを防ぐ設定を答えよ。',n:50,m:'VRRPはLAN側インタフェースしか監視しないため。トラッキング機能で上位リンクを監視し、障害時にL3SW1の優先度を下げる。',k:['LAN側のみ監視','トラッキング','優先度を下げる']},
- {t:'経路制御',s:'拠点間は 10Gbps 回線と 1Gbps 回線で接続し、OSPF を動かしている。両回線のコストが同じになり、意図せず 1Gbps 回線にも通信が流れていた。',a:'コストが同じになった原因と、10Gbps 回線を優先させる方法を答えよ。',n:60,m:'参照帯域が100Mbpsのままで、1G以上はどちらもコスト1になるため。参照帯域を大きくするか、10G側のコストを小さく設定する。',k:['参照帯域','コスト最小の経路','10G側を小さく']},
- {t:'経路制御',s:'A社は ISP1 と ISP2 にBGPでマルチホーム接続している。通常は送信・受信ともに ISP1 側の回線を使いたい。',a:'(1) 外向きの通信を ISP1 に寄せるには、どの属性をどう設定するか。(2) 外から自社向きの通信を ISP1 に寄せるには、何をするか。',n:60,m:'(1) ISP1から受けた経路のLOCAL_PREFを高くする。(2) ISP2へ広告する経路にAS_PATHプリペンドを行い、ISP2経由を長く見せる。',k:['LOCAL_PREF','AS_PATHプリペンド','ISP2側を不利に']},
- {t:'DNS',s:'WebサーバをIPアドレスの異なる新環境へ移した。権威DNSのAレコードは移行時刻に更新したが、その後も数時間、旧サーバへのアクセスが続いた。',a:'旧サーバへのアクセスが続いた理由と、事前に行うべきだった対策を答えよ。',n:50,m:'キャッシュDNSサーバがTTL満了まで旧Aレコードを保持していたため。移行前にTTLを短くしておく。',k:['キャッシュDNS','TTL満了まで保持','事前にTTL短縮']},
- {t:'負荷分散',s:'ロードバランサ（LB）でHTTPSを終端し、背後の3台のWebサーバにHTTPで振り分ける構成に変更した。',a:'(1) LBでTLSを終端する利点を2つ答えよ。(2) Webサーバのログにクライアント本来のIPアドレスを残す方法を答えよ。',n:60,m:'(1) WebサーバのTLS処理負荷を軽減できる。HTTPヘッダやCookieを見たL7振り分けができる。(2) LBがX-Forwarded-Forヘッダに送信元IPを付与し、サーバはそれを記録する。',k:['処理負荷軽減','L7振り分け','証明書の一元管理','X-Forwarded-For']},
- {t:'負荷分散',s:'セッション維持に送信元IPアドレス方式を使っていたところ、取引先からのアクセスが特定のWebサーバ1台に集中した。取引先は社内プロキシを経由してアクセスしている。',a:'集中した理由と、代わりに採るべきセッション維持方式を答えよ。',n:50,m:'取引先の利用者がプロキシの同一IPアドレスに集約され、同じサーバに振り分けられたため。Cookieを用いたセッション維持にする。',k:['プロキシで同一IP','Cookieパーシステンス']},
- {t:'VPN',s:'支店ルータは家庭用ブロードバンドルータ（NAPT）の配下に設置されている。本社とのIPsec（ESP）トンネルが確立しない。',a:'確立しない理由と、解決に必要な機能を答えよ。',n:50,m:'ESPにはポート番号がなくNAPTで変換できないため。ESPをUDP 4500でカプセル化するNATトラバーサルを使う。',k:['ESPにポート番号なし','NAPT','NATトラバーサル','UDP 4500']},
- {t:'無線LAN',s:'社内無線LANを PSK から IEEE 802.1X（EAP-TLS）に移行する。会議室間を移動すると通話アプリが一時途切れるという苦情もある。',a:'(1) EAP-TLSで端末をどう認証するか。(2) 移動時の途切れを短くする方法を1つ答えよ。',n:60,m:'(1) 端末のクライアント証明書をRADIUSサーバが検証して認証する。(2) PMKキャッシュや802.11r(FT)で再認証の時間を短縮する。',k:['クライアント証明書','RADIUS','PMKキャッシュ','802.11r']},
- {t:'冗長化',s:'フロアスイッチとコアスイッチを2本のケーブルで接続しているが、STPにより1本が常にブロック状態になっている。',a:'2本とも通信に使うための方式と、その利点を答えよ。',n:50,m:'LACPでリンクアグリゲーションを構成する。2本を1本の論理リンクとして扱い、帯域拡大と冗長化を両立できる。',k:['リンクアグリゲーション','LACP','帯域拡大','冗長化']},
- {t:'メール',s:'自社ドメインを詐称したなりすましメールが取引先に届いた。自社として送信ドメイン認証を導入する。',a:'SPFで受信側が何をどう確認するか答えよ。',n:50,m:'受信側が送信元ドメインのDNSのSPFレコードを参照し、送信元メールサーバのIPアドレスが許可されているか確認する。',k:['DNSのSPFレコード','送信元IPアドレス','許可リストと照合']},
- {t:'その他',s:'全社のWebアクセスをプロキシ経由にしているが、社内Webシステムへの通信までプロキシを通り、負荷と遅延が問題になった。',a:'端末側の設定で社内宛てを直接通信させる方法を答えよ。',n:40,m:'PACファイルで社内ドメイン宛てはDIRECT、それ以外はプロキシを返すよう設定する。',k:['PACファイル','宛先で振り分け','DIRECT']},
- {t:'その他',s:'データセンタ間で同一セグメントを延伸するため VXLAN を導入する。あわせて、IP電話の音声品質を保つためのQoSも設計する。',a:'(1) VLANと比べたVXLANの利点を答えよ。(2) 音声を優先させる具体的な方法を答えよ。',n:60,m:'(1) 24ビットのVNIで約1600万のセグメントを識別でき、L3網上でL2を延伸できる。(2) 音声パケットをDSCP EFでマーキングし優先キューから送出する。',k:['VNI 24ビット','L3網上でL2延伸','DSCP EF','優先キュー']}
-];
-const NB_MC={o:['○','#19c37d'],m:['△','#ff9f0a'],x:['×','#ff5d8f']};
-function nbData(){ if(!store.nb) store.nb={plan:{},ans:{},mark:{}}; ['plan','ans','mark'].forEach(k=>{ if(!store.nb[k]) store.nb[k]={}; }); return store.nb; }
-function nbDays(){ const t=new Date(today()+'T00:00:00'); return Math.round((new Date('2026-11-16T00:00:00')-t)/864e5); }
-function nbAllDays(){ return NB_PLAN.flatMap(p=>p[2]); }
-function nbWeak(){ const d=nbData(); return NB_Q.map((q,i)=>i).filter(i=>d.mark[i]==='x'||d.mark[i]==='m'); }
-function nbWd(ds){ return '日月火水木金土'[new Date(ds+'T00:00:00').getDay()]; }
-function renderNB(){
-  if(!$('#nbCd')) return;
-  const d=nbData(), dn=nbDays(), all=nbAllDays();
-  $('#nbCd').textContent=dn>=0?dn:'—';
-  const td=all.find(x=>x[0]===today());
-  const pend=all.filter(x=>x[0]<today()&&!d.plan[x[0]]).length;
-  $('#nbTodayTask').innerHTML=td?`<b>今日 ${td[0].slice(5).replace('-','/')}：</b>${esc(td[1])}${d.plan[td[0]]?' ✅':''}`+(pend?`<div style="font-size:11px;opacity:.85;margin-top:3px;">未チェックの過去日 ${pend}日</div>`:''):(dn<0?'本番おつかれさまでした':'計画期間外');
-  const done=all.filter(x=>d.plan[x[0]]).length;
-  $('#nbPlanChip').textContent=`計画 ${done}/${all.length}日`;
-  const o=Object.values(d.mark).filter(v=>v==='o').length;
-  const marked=Object.values(d.mark).filter(v=>v).length;
-  $('#nbDrillChip').textContent=`ドリル ○${o}/${NB_Q.length}`;
-  $('#nbDrillSub').textContent=`${NB_Q.length}問・採点済 ${marked}`;
-  $('#nbWeakSub').textContent=`復習対象 ${nbWeak().length}問`;
-}
-function nbPlanView(){
-  const d=nbData(), t=today();
-  const html=NB_PLAN.map(([h,r,days])=>
-    `<div style="display:flex;align-items:baseline;gap:8px;margin:6px 2px 8px;"><h3 style="margin:0;font-size:14px;">${h}</h3><span style="font-size:11px;color:var(--sub);">${r}</span></div>`+
-    `<div class="card" style="padding:6px 12px;">`+days.map(([ds,tx])=>{
-      const on=!!d.plan[ds], isT=ds===t;
-      return `<label style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);${on?'opacity:.5;':''}${isT?'background:var(--tint-blue);margin:0 -12px;padding:9px 12px;':''}">`+
-        `<input type="checkbox" class="nbpc" data-d="${ds}" ${on?'checked':''} style="width:18px;height:18px;margin-top:2px;accent-color:#3b6ef5;flex:none;">`+
-        `<span style="font-size:11px;color:var(--sub);width:52px;flex:none;padding-top:2px;">${ds.slice(5).replace('-','/')}(${nbWd(ds)})</span>`+
-        `<span style="font-size:12.5px;line-height:1.6;${on?'text-decoration:line-through;':''}">${esc(tx)}${isT?' <b style="color:#3b6ef5;">← 今日</b>':''}</span></label>`;
-    }).join('')+`</div>`).join('')+
-    `<div style="font-size:10.5px;color:var(--sub);line-height:1.7;margin:4px 2px;">平日60〜90分、週末2〜3時間の想定。時間は「暗記」より「本文から根拠を拾って字数内に書く訓練」に振る。</div>`;
-  push('科目B 25日計画',html,()=>{
-    document.querySelectorAll('.nbpc').forEach(c=>c.onchange=()=>{ nbData().plan[c.dataset.d]=c.checked; save(store); renderNB(); });
-  });
-}
-function nbTechView(){
-  push('記述の型',
-    `<div class="card"><h3>点が取れる記述の型 7か条</h3>`+NB_RULES.map((r,i)=>
-      `<div style="display:flex;gap:10px;padding:9px 0;border-top:${i?'1px solid var(--line)':'none'};"><span style="font-weight:800;color:#3b6ef5;width:16px;flex:none;">${i+1}</span><div><div style="font-size:13px;font-weight:800;line-height:1.5;">${esc(r[0])}</div><div style="font-size:11.5px;color:var(--t2);line-height:1.7;margin-top:2px;">${esc(r[1])}</div></div></div>`).join('')+`</div>`+
-    `<div class="card"><h3>時間配分</h3><table style="width:100%;border-collapse:collapse;font-size:12px;">`+NB_TIME.map(r=>`<tr><td style="padding:6px 0;border-bottom:1px solid var(--line);font-weight:800;color:#3b6ef5;width:36px;">${r[0]}</td><td style="padding:6px 4px;border-bottom:1px solid var(--line);">${r[1]}</td><td style="padding:6px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;">${r[2]}</td></tr>`).join('')+`</table>`+
-    `<div style="font-size:10.5px;color:var(--sub);margin-top:8px;line-height:1.6;">合格基準はB-1・B-2とも60点以上。CBTのメモ機能・メモ用紙の扱いは当日案内で確認。</div></div>`,null);
-}
-function nbTopicView(){
-  push('頻出テーマ早見表',
-    NB_TOPICS.map(([t,f,a,c])=>`<div class="card"><div style="display:flex;align-items:baseline;gap:8px;"><h3 style="margin:0;">${esc(t)}</h3><span style="margin-left:auto;color:#ff9f0a;font-size:11px;">${f}</span></div>`+
-      `<div style="font-size:10.5px;color:var(--sub);font-weight:700;margin-top:8px;">問われ方</div><div style="font-size:12px;line-height:1.65;">${esc(a)}</div>`+
-      `<div style="font-size:10.5px;color:var(--sub);font-weight:700;margin-top:6px;">書くべき核</div><div style="font-size:12px;line-height:1.7;color:var(--t1);">${esc(c)}</div></div>`).join(''),null);
-}
-function nbDrillView(weakOnly){
-  const ids=weakOnly?nbWeak():NB_Q.map((q,i)=>i);
-  if(!ids.length){ toast(weakOnly?'×△の問題はありません 🎉':'問題がありません'); return; }
-  const open={};
-  function html(){
-    const d=nbData();
-    return `<div style="font-size:11px;color:var(--sub);line-height:1.6;margin:0 2px 10px;">字数を意識して書いてから解答例を開き、キーワードが入っているかで○△×を付ける。</div>`+
-    ids.map(i=>{ const q=NB_Q[i], a=d.ans[i]||'', mk=d.mark[i]||'', L=a.length;
-      return `<div class="card" style="${mk?'border-left:4px solid '+NB_MC[mk][1]+';':''}">`+
-      `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;"><b style="color:#3b6ef5;font-size:12px;">Q${i+1}</b><span style="font-size:10.5px;background:var(--chip);border-radius:8px;padding:2px 8px;">${esc(q.t)}</span><span style="margin-left:auto;font-size:11px;font-weight:800;color:#ff9f0a;">${q.n}字以内</span></div>`+
-      `<div style="font-size:12px;line-height:1.7;background:var(--chip);border-radius:10px;padding:9px 11px;">${esc(q.s)}</div>`+
-      `<div style="font-size:13px;font-weight:700;line-height:1.6;margin:9px 0;">${esc(q.a)}</div>`+
-      `<div class="field" style="margin-bottom:4px;"><textarea id="nbA${i}" class="nbta" data-i="${i}" placeholder="ここに解答を書く">${esc(a)}</textarea></div>`+
-      `<div id="nbL${i}" style="text-align:right;font-size:10.5px;color:${L>q.n?'#ff5d8f':L>=q.n*.8?'#19c37d':'var(--sub)'};margin-bottom:8px;">${L} / ${q.n}字</div>`+
-      `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="nbop" data-i="${i}" style="cursor:pointer;font-size:12px;font-weight:800;color:#3b6ef5;background:var(--tint-blue);border-radius:10px;padding:8px 12px;">${open[i]?'解答例を閉じる':'解答例を見る'}</span><span style="margin-left:auto;font-size:10.5px;color:var(--sub);">自己採点</span>`+
-      ['o','m','x'].map(k=>`<span class="nbmk" data-i="${i}" data-k="${k}" style="cursor:pointer;width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;font-weight:800;border:1.5px solid ${mk===k?NB_MC[k][1]:'var(--line)'};background:${mk===k?NB_MC[k][1]:'var(--card)'};color:${mk===k?'#fff':'var(--ink)'};">${NB_MC[k][0]}</span>`).join('')+`</div>`+
-      (open[i]?`<div style="border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;"><div style="font-size:10.5px;color:var(--sub);font-weight:700;">解答例</div><div style="font-size:12.5px;line-height:1.7;font-weight:600;">${esc(q.m)}</div><div style="font-size:10.5px;color:var(--sub);font-weight:700;margin-top:6px;">採点キーワード</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:3px;">${q.k.map(k=>`<span style="font-size:10.5px;background:var(--tint-blue);color:#3b6ef5;border-radius:6px;padding:2px 8px;">${esc(k)}</span>`).join('')}</div></div>`:'')+
-      `</div>`; }).join('');
-  }
-  function bind(){
-    document.querySelectorAll('.nbta').forEach(t=>t.oninput=()=>{ const i=t.dataset.i,q=NB_Q[i],L=t.value.length; nbData().ans[i]=t.value; save(store); const el=$('#nbL'+i); el.textContent=`${L} / ${q.n}字`; el.style.color=L>q.n?'#ff5d8f':L>=q.n*.8?'#19c37d':'var(--sub)'; });
-    document.querySelectorAll('.nbop').forEach(b=>b.onclick=()=>{ open[b.dataset.i]=!open[b.dataset.i]; redraw(); });
-    document.querySelectorAll('.nbmk').forEach(b=>b.onclick=()=>{ const d=nbData(),i=b.dataset.i; d.mark[i]=d.mark[i]===b.dataset.k?'':b.dataset.k; save(store); renderNB(); redraw(); });
-  }
-  function redraw(){ const y=DB.scrollTop; const s=stack[stack.length-1]; s.html=html(); DB.innerHTML=s.html; bind(); DB.scrollTop=y; }
-  push(weakOnly?'×△だけ復習':'記述ドリル',html(),bind);
-}
-$('#nbTodayCard').onclick=()=>nbPlanView();
-$('#nbDrillBtn').onclick=()=>nbDrillView(false);
-$('#nbWeakBtn').onclick=()=>nbDrillView(true);
-$('#nbTechBtn').onclick=()=>nbTechView();
-$('#nbTopicBtn').onclick=()=>nbTopicView();
-renderNB();
+$('#enReviewCard').onclick=()=>enStart(false);
+$('#enAddBtn').onclick=()=>enAddForm();
+$('#enListBtn').onclick=()=>enList();
+document.querySelectorAll('.enMin').forEach(b=>b.onclick=()=>enAddMin(+b.dataset.m,enWhat));
+$('#enMinCustom').onclick=()=>push('学習時間を記録',
+  fld('enCm','時間（分）','',false,'例）45')+`<button class="savebtn" id="enCmSave">記録する（${esc(enWhat)}）</button>`,
+  ()=>{ $('#enCmSave').onclick=()=>{ const m=parseInt($('#enCm').value,10); if(!(m>0)){ toast('分数を入力してください'); return; } closeDetail(); enAddMin(m,enWhat); }; });
+/* ネスペ（v2.6まで）の記録は終了したので整理 */
+if(store.nq||store.nb){ delete store.nq; delete store.nb; localStorage.setItem(LS, JSON.stringify(store)); }
 
 /* ========== テーマ ========== */
 function applyTheme(){
@@ -1972,12 +1814,13 @@ function finishOnb(msg){
 }
 /* 自動生成の初期値ではなく、ユーザーが実際に記録した内容があるか */
 function hasRealContent(){
-  const AUTO=['setup','theme','nb','nq','metrics','mdone','mission'];
+  const AUTO=['setup','theme','nb','nq','en','metrics','mdone','mission'];
   const ne=o=>o&&typeof o==='object'&&Object.keys(o).some(k=>{ const v=o[k]; return Array.isArray(v)?v.length>0:(v&&typeof v==='object'?Object.keys(v).length>0:!!v); });
   if(Object.keys(store).some(k=>!AUTO.includes(k))) return true;
   if(ne(store.metrics)) return true;
   if(store.nq&&(ne({a:store.nq.log})||ne({a:store.nq.days}))) return true;
   if(store.nb&&ne(store.nb)) return true;
+  if(store.en&&((store.en.cards||[]).length||ne(store.en.log))) return true;
   if(store.mdone&&Object.values(store.mdone).some(m=>m&&Object.keys(m).length>0)) return true;
   if(Array.isArray(store.mission)&&store.mission.some(m=>m.id!=='m0'&&m.id!=='m1')) return true;
   return false;
