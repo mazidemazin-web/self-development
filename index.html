@@ -205,10 +205,19 @@
   <div class="safetop"></div>
 
   <!-- ===== HOME ===== -->
-  <div class="body pageview show" id="p-home">
+  <div class="body pageview" id="p-home">
     <div class="navtitle" style="display:flex;align-items:center;justify-content:space-between;"><span><span id="greet">こんにちは</span>、<span id="uname">あなた</span>さん</span><span style="display:flex;gap:8px;"><span class="themebtn" id="setBtn" title="設定">⚙️</span><span class="themebtn" id="themeBtn" title="ダーク/ライト切替">🌙</span></span></div>
     <div class="navsub" id="homesub"></div>
-    <div class="card" id="dashCard">
+    <div class="card" id="recLinks">
+      <h3>記録・ツール</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="savebtn" data-goto="study" style="font-size:12.5px;padding:11px 4px;background:var(--chip);color:var(--ink);">📘 英語学習</button>
+        <button class="savebtn" data-goto="family" style="font-size:12.5px;padding:11px 4px;background:var(--chip);color:var(--ink);">📖 日記の一覧</button>
+        <button class="savebtn" data-goto="habit" style="font-size:12.5px;padding:11px 4px;background:var(--chip);color:var(--ink);">📅 習慣カレンダー</button>
+        <a class="savebtn" href="v2/index.html" style="font-size:12.5px;padding:11px 4px;background:var(--chip);color:var(--ink);text-align:center;text-decoration:none;">🕰 旧バージョン(v2)</a>
+      </div>
+    </div>
+    <div class="card" id="dashCard" style="display:none;"><!-- v3.0: 今日タブに置き換え -->
       <h3>今日のダッシュボード <span id="streakBadge" style="float:right;color:#ff7a00;font-weight:800;">🔥0日</span></h3>
       <div id="dashStats" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 4px;"></div>
       <div id="alertBox"></div>
@@ -297,15 +306,53 @@
     <div style="text-align:center;font-size:10px;color:#aeb4c0;margin:2px 0 6px;">なりたい自分 — Life OS <span id="appVer">v2.5</span></div>
   </div>
 
+  <!-- ===== TODAY (v3.0) ===== -->
+  <div class="body pageview show" id="p-today">
+    <div class="navtitle" style="display:flex;align-items:center;justify-content:space-between;"><span id="tGreet">おはようございます</span><span class="themebtn" id="tSet" title="設定">⚙️</span></div>
+    <div class="navsub" id="tSub"></div>
+    <div id="tBanner"></div>
+    <div class="card" id="t3Card">
+      <h3>今日の3つ <span id="t3Mode" style="float:right;font-size:10.5px;font-weight:700;color:#3b6ef5;"></span></h3>
+      <div id="t3Body"></div>
+    </div>
+    <div id="tWeightSlot"></div>
+    <div class="card">
+      <h3>一言日記 <span style="font-weight:500;font-size:10px;color:var(--sub);">（任意）</span></h3>
+      <div class="field" style="margin-bottom:8px;"><textarea id="tDi" style="height:58px;" placeholder="今日いちばん良かったこと／明日への一言"></textarea></div>
+      <button class="savebtn" id="tDiSave">保存する</button>
+      <div id="tDiNote" style="font-size:11px;color:var(--sub);margin-top:7px;"></div>
+    </div>
+    <div class="card">
+      <h3>直近14日 <span style="font-weight:500;font-size:10px;color:var(--sub);">目標：夜の✓ 10日以上</span></h3>
+      <div id="t14"></div>
+    </div>
+    <div id="tPlanDoc"></div>
+  </div>
+
+  <!-- ===== REVIEW 週・月 (v3.0) ===== -->
+  <div class="body pageview" id="p-review">
+    <div class="navtitle">週・月</div>
+    <div class="navsub">日曜に5分・月初に10分だけ立ち止まる 🔁</div>
+    <div id="rvWrSlot"></div>
+    <div class="card">
+      <h3>行動原則 <span style="font-weight:500;font-size:10px;color:var(--sub);">今週守れたものに✓（週1回でOK）</span></h3>
+      <div id="rvPrin"></div>
+    </div>
+    <div id="rvNdSlot"></div>
+    <div class="card"><h3>月次プラン</h3><div id="rvMoSlot"></div></div>
+  </div>
+
   <!-- ===== PLAN ===== -->
   <div class="body pageview" id="p-plan">
-    <div class="navtitle">マイプラン</div>
-    <div class="navsub">理念・年表・9マンダラ・月次 ✏️</div>
-    <div class="miniseg"><div class="on" data-seg="tl">年表</div><div data-seg="md">9マンダラ</div><div data-seg="mo">月次</div><div data-seg="ms">理念</div></div>
+    <div class="navtitle">ビジョン</div>
+    <div class="navsub">月1〜四半期に見返す場所 🧭</div>
+    <div class="miniseg"><div data-seg="md">9マンダラ</div><div class="on" data-seg="tl">年表</div><div data-seg="ms">理念</div><div data-seg="tm">チーム</div><div data-seg="mo" style="display:none;">月次</div></div>
+    <div id="seg-tm" style="display:none;"></div>
     <div id="seg-tl">
       <div class="tl" id="tlList"></div>
     </div>
     <div id="seg-md" style="display:none;">
+      <div id="planDocCard"></div>
       <div class="mand" id="mandGrid"></div>
       <div style="text-align:center;font-size:11px;color:#aeb4c0;margin:8px 0 4px;">柱をタップ → 8つの具体目標を表示</div>
     </div>
@@ -434,22 +481,21 @@
 
   <!-- TABS -->
   <div class="tabbar">
-    <div class="tab active" data-p="home"><div class="ti">🏠</div>ホーム</div>
-    <div class="tab" data-p="plan"><div class="ti">🗺️</div>プラン</div>
-    <div class="tab" data-p="team"><div class="ti">🧑‍🤝‍🧑</div>チーム</div>
-    <div class="tab" data-p="habit"><div class="ti">✅</div>習慣</div>
-    <div class="tab" data-p="study"><div class="ti">📘</div>学習</div>
-    <div class="tab" data-p="family"><div class="ti">📖</div>ライフログ</div>
+    <div class="tab active" data-p="today"><div class="ti">🌅</div>今日</div>
+    <div class="tab" data-p="review"><div class="ti">🔁</div>週・月</div>
+    <div class="tab" data-p="plan"><div class="ti">🧭</div>ビジョン</div>
+    <div class="tab" data-p="home"><div class="ti">📊</div>記録</div>
   </div>
 </div>
 
 <script>
-const APP_VERSION='2.9';
+const APP_VERSION='3.0';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
 let store = load();
-const today = ()=> new Date().toISOString().slice(0,10);
+const ymdL=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today = ()=> ymdL(new Date()); /* v3.0: 端末の日付（日本時間）で記録。旧版はUTCで朝9時前が前日扱いだった */
 const $=s=>document.querySelector(s);
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1600); }
 function fmtDate(d){ const p=(d||'').split('-'); return p.length===3?`${+p[1]}/${+p[2]}`:d; }
@@ -507,6 +553,8 @@ function switchTab(p){
   document.querySelectorAll('.pageview').forEach(v=>v.classList.remove('show'));
   $('#p-'+p).classList.add('show'); closeDetail();
   if(p==='home' && typeof renderWeightQuick==='function') renderWeightQuick();
+  if(p==='today' && typeof renderToday==='function'){ renderWeightQuick(); renderToday(); }
+  if(p==='review' && typeof renderPrin==='function'){ renderReview(); renderPrin(); renderND(); renderMonth(); }
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>switchTab(t.dataset.p));
 
@@ -573,6 +621,7 @@ function showSeg(seg){
   $('#seg-md').style.display=seg==='md'?'block':'none';
   $('#seg-mo').style.display=seg==='mo'?'block':'none';
   $('#seg-ms').style.display=seg==='ms'?'block':'none';
+  if($('#seg-tm')) $('#seg-tm').style.display=seg==='tm'?'block':'none';
   if(seg==='mo') renderMonth();
   if(seg==='ms') renderMission();
 }
@@ -587,7 +636,15 @@ function showLog(seg){
 document.querySelectorAll('#p-family .miniseg div').forEach(s=>s.onclick=()=>showLog(s.dataset.lseg));
 
 const MAND_ORDER=[0,1,2,3,-1,4,5,6,7];
+function renderPlanDoc(){
+  const el=$('#planDocCard'); if(!el) return; const d=store.planDoc;
+  if(!d||!d.u){ el.innerHTML=''; return; }
+  el.innerHTML=`<a href="${esc(d.u)}" target="_blank" rel="noopener" class="card" style="display:block;text-decoration:none;background:var(--tint-blue);margin-bottom:10px;">`+
+    `<h3 style="color:#3b6ef5;margin:0 0 4px;">📄 ${esc(d.t||'アクションプラン')}</h3>`+
+    `<div style="font-size:11px;color:var(--sub);">${d.at?esc(d.at)+' 連動 ・ ':''}タップで開く（各マスの行動・期限はマスをタップ）</div></a>`;
+}
 function renderMandala(){
+  renderPlanDoc();
   const ms=conf('mandala');
   $('#mandGrid').innerHTML = MAND_ORDER.map(idx=>{
     if(idx===-1) return `<div class="mcell center"><div class="e">⭐</div>最高の自分</div>`;
@@ -607,7 +664,10 @@ function openMandala(i){
     `<div class="dhero" style="background:linear-gradient(135deg,${p.c},#7c4dff)"><div class="av">${p.e}</div><div class="rn">${esc(p.n)}</div><div class="ab">${esc(p.th)}</div></div>`+
     `<div class="card"><h3>具体目標（マンダラ）</h3><div class="mand">${grid}</div></div>`+
     `<div class="card"><h3>やることリスト</h3>`+
-      (sub.length?sub.map((s,n)=>`<div class="hrow" style="cursor:default"><span class="hnum" style="background:${p.c}">${n+1}</span><div class="t">${esc(s)}</div></div>`).join(''):'<div class="empty">まだ目標がありません</div>')+`</div>`+
+      (sub.length?sub.map((s,n)=>{ const a=(p.acts||{})[s];
+      return `<div class="hrow" style="cursor:default"><span class="hnum" style="background:${p.c}">${n+1}</span><div class="t">${esc(s)}`+
+        (a&&a.a?`<div style="font-size:11px;color:var(--sub);font-weight:400;margin-top:2px;line-height:1.5;">→ ${esc(a.a)}${a.d?`<span style="color:${p.c};font-weight:700;"> ｜${esc(a.d)}</span>`:''}</div>`:'')+
+        `</div></div>`; }).join(''):'<div class="empty">まだ目標がありません</div>')+`</div>`+
     (p.o?`<div class="card" style="background:var(--tint-blue);"><h3 style="color:#3b6ef5;">担当：${esc(p.o)}</h3><div style="font-size:11.5px;color:var(--t2);">チームタブから相談できます。</div></div>`:'')+
     `<div class="card addbtn" style="background:var(--tint-blue);" id="mEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ この柱を編集</h3></div>`,
     ()=>{ $('#mEdit').onclick=()=>pillarForm(i); });
@@ -988,7 +1048,7 @@ $('#wrAdd').onclick=()=>reviewForm(null);
 $('#wrList').onclick=()=>reviewList();
 
 /* ========== 統計 ========== */
-function dateOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function dateOffset(n){ const d=new Date(); d.setDate(d.getDate()+n); return ymdL(d); }
 function habitDoneCount(d){ return Object.keys(store['h_'+d]||{}).length; }
 function diaryHas(d){ return (store.diary||[]).some(e=>e.date===d); }
 function habitStreak(){ let s=0,i=0; if(habitDoneCount(today())===0) i=1; for(;;i++){ if(habitDoneCount(dateOffset(-i))>0) s++; else break; } return s; }
@@ -1229,7 +1289,13 @@ $('#bkExport').onclick=()=>{
 $('#bkImport').onchange=(e)=>{
   const f=e.target.files[0]; if(!f) return; const r=new FileReader();
   r.onload=()=>{ try{ const data=JSON.parse(r.result); if(typeof data!=='object'||data===null) throw 0;
+    /* プラン連動：やらないことは記録を消さず、無い項目だけ待機中に追加 */
+    let ndN=0; if(Array.isArray(data.ndAdd)){ const nd=(store.nd&&typeof store.nd==='object')?store.nd:{items:[],log:{},memo:{}};
+      nd.items=nd.items||[]; nd.log=nd.log||{}; nd.memo=nd.memo||{};
+      data.ndAdd.forEach(x=>{ if(x&&x.t&&!nd.items.some(y=>y.t===x.t)){ nd.items.push({id:uid('n'),t:x.t,alt:x.alt||'',st:'wait',start:'',end:''}); ndN++; } });
+      store.nd=nd; delete data.ndAdd; }
     store=Object.assign({},store,data); save(store); renderAll();
+    if(ndN) setTimeout(()=>toast(`やらないことを${ndN}件 待機中に追加しました`),1600);
     toast('読み込み完了 ✓'); }catch(err){ toast('読み込み失敗：JSONを確認してください'); } };
   r.readAsText(f); e.target.value='';
 };
@@ -1524,6 +1590,7 @@ function pillarForm(i){
         const subs=$('#pSubs').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
         let v=parseInt($('#pV').value,10); if(isNaN(v)||v<0)v=0; if(v>100)v=100;
         const o={e:$('#pE').value.trim()||'⭐', n, th:$('#pTh').value.trim(), c:col, subs, o:$('#pO').value.trim(), v};
+        if(p.acts) o.acts=p.acts;
         if(i>=0) ms[i]=o; else ms.push(o);
         setConf('mandala',ms); renderMandala(); renderHome(); popN(2); listPillars(); toast('保存しました ✓'); };
       const del=$('#pDel'); if(del) del.onclick=()=>{ ms.splice(i,1); setConf('mandala',ms); renderMandala(); renderHome(); popN(2); listPillars(); toast('削除しました'); };
@@ -2006,9 +2073,131 @@ function maybeOnb(){
 function renderAll(){
   renderHome(); renderPlan(); renderMandala(); renderTeam(); renderHabits();
   renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderWeightQuick(); renderReview(); renderMonth(); renderStudy(); renderND(); updateHome();
+  if(typeof renderToday==='function'){ renderToday(); renderPrin(); }
 }
 $('#dDate').value=today();
 $('#mDate').value=today();
+
+/* ========== v3.0 行動設計：今日の3つ／週・月 ==========
+   ・合図：朝（身支度後）と夜（歯磨き後）にiPhoneリマインダーから開く
+   ・30秒で終わる：今日の3つは自動提案、朝はOKか入れ替えるだけ、夜は✓/✗をタップ
+   ・1日抜けても崩れない：連続日数ではなく直近14日で何日記録したかを主役に
+   データ：store.t3={日付:{items:[{k:'fam'|'main'|'nd',t,ref?,mi?}],done:{idx:1|0},ok:1}}, store.pw={週の月曜:{habitId:1}} */
+(function initV3(){
+  const mv=(id,slot)=>{ const a=$('#'+id), b=$('#'+slot); if(a&&b) b.appendChild(a); };
+  mv('weightQuickCard','tWeightSlot'); mv('wrCard','rvWrSlot'); mv('ndCard','rvNdSlot'); mv('moView','rvMoSlot'); mv('teamGrid','seg-tm');
+  document.querySelectorAll('#recLinks [data-goto]').forEach(b=>b.onclick=()=>{ const g=b.dataset.goto; switchTab(g); if(g==='family') showLog('diary'); });
+  $('#tSet').onclick=openSettings;
+  $('#tDiSave').onclick=()=>{
+    const t=$('#tDi').value.trim(); if(!t){ toast('一言だけ書いてみましょう'); return; }
+    const arr=getDiary(), d=today(), ex=arr.find(x=>x.date===d);
+    if(ex) ex.text=(ex.text?ex.text+'\n':'')+t; else arr.push({id:uid('di'),date:d,text:t});
+    saveDiary(arr); renderDiary(); $('#tDi').value=''; updateHome(); renderToday(); toast('保存しました 📔');
+  };
+})();
+const T3_FAM=/家族|子ども|子供|夫婦|妻|成長記録|息子|娘/;
+const T3_LBL={fam:['家族','#ff5d8f'],main:['主戦場','#3b6ef5'],nd:['やらない','#7c4dff'],free:['自由','#19c37d']};
+function t3Data(){ if(!store.t3||typeof store.t3!=='object') store.t3={}; return store.t3; }
+function t3Suggest(){
+  const k=ymNow(), mo=findMonth(k)||{}, dn=(store.mdone&&store.mdone[k])||{};
+  const dos=(mo.do||[]).map((t,i)=>({t,i})).filter(x=>!dn['d'+x.i]);
+  const fam=dos.find(x=>T3_FAM.test(x.t)), mains=dos.filter(x=>!T3_FAM.test(x.t));
+  const hb=conf('habits').find(h=>/家族/.test(h.t));
+  const fo=(typeof ndFocus==='function')?ndFocus():[];
+  return [
+    {k:'fam', t: fam?fam.t:(hb?hb.t:'子どもの話を1つ聞く')},
+    mains.length?{k:'main',t:mains[0].t,mi:mains[0].i}:{k:'main',t:'今月のやることを決める（週・月タブ）'},
+    fo.length?{k:'nd',t:fo[0].t,ref:fo[0].id}:{k:'nd',t:'やらないことを1つ選ぶ（週・月タブ）'}
+  ];
+}
+function t3Get(d){ return t3Data()[d]; }
+function t3Ensure(ok){ const D=t3Data(), d=today(); if(!D[d]) D[d]={items:t3Suggest(),done:{},ok:ok?1:0}; return D[d]; }
+function t3State(e,i,d){ const it=e.items[i]; if(it.k==='nd'&&it.ref){ const m=ndMark(d,it.ref); return m===null?undefined:m; } return e.done[i]; }
+function t3Mark(i,v){
+  const e=t3Ensure(false), d=today(), it=e.items[i];
+  const cur=t3State(e,i,d), nv=(cur===v)?undefined:v;
+  if(nv===undefined) delete e.done[i]; else e.done[i]=nv;
+  if(it.k==='nd'&&it.ref){ const nd=ndData(), l=nd.log[d]||{}; if(nv===undefined) delete l[it.ref]; else l[it.ref]=nv; nd.log[d]=l; }
+  save(store); renderToday(); updateHome();
+  if(nv===0) toast('記録しました。1日抜けても習慣化にはほぼ影響しません 🌱');
+  else if(nv===1&&[0,1,2].every(j=>t3State(e,j,d)===1)) toast('3つ全部できた ✓ おつかれさま');
+}
+function t3Edit(i){
+  const e=t3Ensure(false), it=e.items[i]; const mo=findMonth(ymNow())||{};
+  const fo=(typeof ndFocus==='function')?ndFocus():[];
+  const picks=[...(mo.do||[]).map(t=>({t,k:T3_FAM.test(t)?'fam':'main'})), ...fo.map(x=>({t:x.t,k:'nd',ref:x.id})), ...conf('habits').map(h=>({t:h.t,k:'free'}))];
+  push('今日の3つを入れ替え',
+    fld('t3T','やること',it.t,false,'今日やる1つ')+
+    (picks.length?`<div style="font-size:11px;font-weight:800;color:var(--sub);margin:12px 0 6px;">候補から選ぶ</div>`+
+      picks.map((p,j)=>`<div class="hrow t3pick" data-j="${j}" style="cursor:pointer;"><span class="hnum" style="background:${T3_LBL[p.k][1]};font-size:9px;">${T3_LBL[p.k][0].slice(0,2)}</span><div class="t" style="font-size:12.5px;">${esc(p.t)}</div></div>`).join(''):'')+
+    `<button class="savebtn" id="t3Save" style="margin-top:12px;">保存する</button>`,
+    ()=>{
+      let pick=null;
+      document.querySelectorAll('.t3pick').forEach(r=>r.onclick=()=>{ pick=picks[+r.dataset.j]; $('#t3T').value=pick.t; });
+      $('#t3Save').onclick=()=>{
+        const t=$('#t3T').value.trim(); if(!t){ toast('入力してください'); return; }
+        const n={k:it.k,t}; if(pick&&pick.t===t){ n.k=pick.k; if(pick.ref) n.ref=pick.ref; } else if(t===it.t){ Object.assign(n,it); }
+        e.items[i]=n; delete e.done[i]; e.ok=1; save(store); closeDetail(); renderToday(); toast('入れ替えました');
+      };
+    });
+}
+function renderToday(){
+  if(!$('#t3Body')) return;
+  const now=new Date(), h=now.getHours(), d=today();
+  $('#tGreet').textContent=(h<11?'おはようございます':h<18?'こんにちは':'おつかれさまです')+'、'+(conf('profile').name||'あなた')+'さん';
+  const yNow=conf('years').find(y=>(y.f||'')==='now');
+  $('#tSub').textContent=`${now.getMonth()+1}/${now.getDate()}（${WD[now.getDay()]}）`+(yNow?`・今年は「${yNow.c}」`:'');
+  /* 区切りの日だけ出す振り返り（フレッシュスタート） */
+  let b='';
+  const rv=latestReview(), rvDays=rv?Math.floor((Date.now()-new Date(rv.date+'T00:00:00'))/86400000):99;
+  if(now.getDay()===0&&rvDays>=6) b+=`<div class="card addbtn" id="tbWeek" style="background:var(--tint-blue);border:1.5px dashed #7c4dff;"><h3 style="color:#7c4dff;margin:0 0 3px;">🪞 日曜：週次振り返り（5分）</h3><div style="font-size:11px;color:var(--t2);">うまくいったこと・つまずき・来週の1つ</div></div>`;
+  const mk=ymNow();
+  if(!findMonth(mk)) b+=`<div class="card addbtn" id="tbMonth" style="background:var(--tint-blue);border:1.5px dashed #3b6ef5;"><h3 style="color:#3b6ef5;margin:0 0 3px;">🗓 今月のプランが未設定</h3><div style="font-size:11px;color:var(--t2);">やること・やめることを3つずつ（10分）</div></div>`;
+  else if(now.getDate()<=3) b+=`<div class="card addbtn" id="tbMonth" style="background:var(--tint-blue);border:1.5px dashed #3b6ef5;"><h3 style="color:#3b6ef5;margin:0 0 3px;">🗓 月初：今月のやる・やめるを確認</h3><div style="font-size:11px;color:var(--t2);">新しい月は始め直しやすいタイミング</div></div>`;
+  $('#tBanner').innerHTML=b;
+  if($('#tbWeek')) $('#tbWeek').onclick=()=>reviewForm(null);
+  if($('#tbMonth')) $('#tbMonth').onclick=()=>switchTab('review');
+  /* 今日の3つ */
+  const saved=t3Get(d), e=saved||{items:t3Suggest(),done:{},ok:0};
+  $('#t3Mode').textContent=h<12?'朝：確認するだけ（1分）':h>=18?'夜：✓をつける（30秒）':'日中';
+  let x=e.items.map((it,i)=>{ const st=t3State(e,i,d), L=T3_LBL[it.k]||T3_LBL.free;
+    return `<div class="hrow" style="cursor:default;align-items:center;">`+
+      `<span class="hnum" style="background:${L[1]};font-size:9.5px;width:auto;min-width:50px;padding:0 6px;border-radius:9px;">${L[0]}</span>`+
+      `<div class="t t3txt" data-i="${i}" style="cursor:pointer;${st===1?'text-decoration:line-through;color:var(--sub);':''}">${esc(it.t)}</div>`+
+      `<span class="t3b" data-i="${i}" data-v="1" style="cursor:pointer;font-size:12px;font-weight:800;padding:7px 10px;border-radius:10px;margin-left:4px;background:${st===1?'#19c37d':'var(--chip)'};color:${st===1?'#fff':'var(--ink)'};">✓</span>`+
+      `<span class="t3b" data-i="${i}" data-v="0" style="cursor:pointer;font-size:12px;font-weight:800;padding:7px 10px;border-radius:10px;margin-left:4px;background:${st===0?'#ff5d8f':'var(--chip)'};color:${st===0?'#fff':'var(--ink)'};">✗</span></div>`; }).join('');
+  if(!e.ok&&h<18) x+=`<button class="savebtn" id="t3Ok" style="margin-top:10px;">この3つでいく ✓</button><div style="font-size:10.5px;color:var(--sub);text-align:center;margin-top:6px;">入れ替えたいものは文字をタップ</div>`;
+  else x+=`<div style="font-size:10.5px;color:var(--sub);text-align:center;margin-top:8px;">文字をタップで入れ替え／✓✗はもう一度タップで取り消し</div>`;
+  $('#t3Body').innerHTML=x;
+  document.querySelectorAll('#t3Body .t3b').forEach(el=>el.onclick=()=>t3Mark(+el.dataset.i,+el.dataset.v));
+  document.querySelectorAll('#t3Body .t3txt').forEach(el=>el.onclick=()=>t3Edit(+el.dataset.i));
+  if($('#t3Ok')) $('#t3Ok').onclick=()=>{ t3Ensure(true).ok=1; save(store); renderToday(); toast('今日の3つを決めました 🌅'); };
+  /* 日記 */
+  const di=getDiary().find(z=>z.date===d);
+  $('#tDiNote').textContent=di?'今日の日記あり：'+(di.text||'').split('\n').slice(-1)[0].slice(0,30):'';
+  /* 直近14日 */
+  let rec=0, tot=0, ok=0, dots='';
+  for(let i=13;i>=0;i--){ const dd=dateOffset(-i), ee=t3Get(dd); let n=0, m=0;
+    if(ee) ee.items.forEach((_,j)=>{ const s=t3State(ee,j,dd); if(s!==undefined){ m++; if(s===1) n++; } });
+    if(m>0){ rec++; tot+=ee.items.length; ok+=n; }
+    const col=m===0?'var(--chip)':n>=2?'#19c37d':'#a8e6c9';
+    dots+=`<div title="${dd}" style="flex:1;height:22px;border-radius:6px;background:${col};${i===0?'outline:2px solid #3b6ef5;':''}"></div>`; }
+  $('#t14').innerHTML=`<div style="display:flex;gap:4px;margin-bottom:8px;">${dots}</div>`+
+    `<div style="font-size:12px;color:var(--t2);">記録した日 <b style="font-size:16px;color:#3b6ef5;">${rec}</b>/14日 ・ 3つの達成率 <b>${tot?Math.round(ok/tot*100):0}%</b></div>`+
+    `<div style="font-size:10.5px;color:var(--sub);margin-top:4px;">連続でなくてOK。14日中10日記録できれば十分に習慣化が進んでいます。</div>`;
+  /* アクションプラン */
+  const pd=store.planDoc; $('#tPlanDoc').innerHTML=pd&&pd.u?`<a href="${esc(pd.u)}" target="_blank" rel="noopener" class="card" style="display:block;text-decoration:none;background:var(--tint-blue);"><h3 style="color:#3b6ef5;margin:0;">📄 ${esc(pd.t||'アクションプラン')}</h3></a>`:'';
+}
+function weekKey(){ const d=new Date(); d.setDate(d.getDate()-((d.getDay()+6)%7)); return ymdL(d); }
+function renderPrin(){
+  const box=$('#rvPrin'); if(!box) return;
+  if(!store.pw||typeof store.pw!=='object') store.pw={};
+  const wk=weekKey(), w=store.pw[wk]||{}, hs=conf('habits');
+  box.innerHTML=hs.map(hh=>`<div class="hrow prin ${w[hh.id]?'done':''}" data-id="${hh.id}" style="cursor:pointer;"><div class="t">${esc(hh.t)}</div><div class="box ${w[hh.id]?'on':''}"></div></div>`).join('')+
+    `<div style="font-size:10.5px;color:var(--sub);margin-top:6px;">今週（${wk}〜）${Object.keys(w).length}/${hs.length}　毎日のチェックは不要です</div>`;
+  box.querySelectorAll('.prin').forEach(r=>r.onclick=()=>{ const ww=store.pw[wk]||{}; const id=r.dataset.id; if(ww[id]) delete ww[id]; else ww[id]=1; store.pw[wk]=ww; save(store); renderPrin(); });
+}
+
 maybeOnb(); // renderAllより先（初回判定がデフォルト保存で壊れないように）
 renderAll();
 applyTheme();
