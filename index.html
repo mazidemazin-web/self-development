@@ -489,7 +489,7 @@
 </div>
 
 <script>
-const APP_VERSION='3.1';
+const APP_VERSION='3.2';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
@@ -2202,8 +2202,11 @@ function renderToday(){
   document.querySelectorAll('#t3Body .t3b').forEach(el=>el.onclick=()=>t3Mark(+el.dataset.i,+el.dataset.v));
   document.querySelectorAll('#t3Body .t3txt').forEach(el=>el.onclick=()=>t3Edit(+el.dataset.i));
   if($('#t3Redo')) $('#t3Redo').onclick=()=>{ const D=t3Data(); const old=D[d]; const nw=t3Suggest();
-    if(old){ nw.forEach((it,i)=>{ if(it.k==='nd'&&it.ref) return; }); D[d]={items:nw,done:{},ok:old.ok||0}; save(store); }
-    renderToday(); toast('今日の予定に合わせて提案し直しました'); };
+    /* v3.2：✓/✗をつけた枠はそのまま残し、未記録の枠だけ入れ替える */
+    if(old){ let kept=0; const items=nw.map((it,i)=>{ if(old.items[i]&&t3State(old,i,d)!==undefined){ kept++; return old.items[i]; } return it; });
+      const done={}; Object.keys(old.done||{}).forEach(i=>{ if(items[i]===old.items[i]) done[i]=old.done[i]; });
+      D[d]={items,done,ok:old.ok||0}; save(store); renderToday(); toast(kept?`記録済みの${kept}つは残して、残りを提案し直しました`:'今日の予定に合わせて提案し直しました'); }
+    else { renderToday(); toast('今日の予定に合わせて提案し直しました'); } };
   if($('#t3Ok')) $('#t3Ok').onclick=()=>{ t3Ensure(true).ok=1; save(store); renderToday(); toast('今日の3つを決めました 🌅'); };
   /* 日記 */
   const di=getDiary().find(z=>z.date===d);
