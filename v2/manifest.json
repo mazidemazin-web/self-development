@@ -1,0 +1,16 @@
+{
+  "name": "なりたい自分2026（旧v2）",
+  "short_name": "旧なりたい自分",
+  "description": "13年プランで最高の自分になる自己啓発アプリ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef1f6",
+  "theme_color": "#3b6ef5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
