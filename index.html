@@ -489,7 +489,7 @@
 </div>
 
 <script>
-const APP_VERSION='3.2';
+const APP_VERSION='3.3';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
@@ -1452,15 +1452,22 @@ function editFocus(){
     `<button class="savebtn" id="fcSave">保存する</button>`,
     ()=>{ $('#fcSave').onclick=()=>{ setConf('focus',{big:$('#fcBig').value.trim(),tags:$('#fcTags').value.trim()}); renderHome(); back(); toast('保存しました ✓'); }; });
 }
-function editStrategy(){
-  const st=Object.assign({},DEF.strategy,conf('strategy'));
+function strategyFromMonth(){
+  const now=new Date(), mo=findMonth(ymNow());
+  if(!mo) return {title:`🎯 ${now.getMonth()+1}月の作戦`, body:'今月のやること・やめることを「週・月」タブで決めると、ここに反映できます。'};
+  return {title:`🎯 ${now.getMonth()+1}月の作戦「${mo.c||''}」`,
+    body:`✅ やること\n${(mo.do||[]).map(t=>'・'+t).join('\n')}\n\n🚫 やめること\n${(mo.dont||[]).map(t=>'・'+t).join('\n')}\n\n🗓 運用\n・毎朝：今日の3つを確認（1分）\n・毎晩：✓をつける（30秒）\n・日曜：週次振り返り（5分）`};
+}
+function strategyStale(){ const m=((conf('strategy').title||'').match(/(\d{1,2})月/)||[])[1]; return m&&(+m)!==new Date().getMonth()+1 ? +m : 0; }
+function editStrategy(pre){
+  const st=pre||Object.assign({},DEF.strategy,conf('strategy'));
   push('今月の作戦',
     fld('stT','タイトル',st.title,false,'例）🎯 7月の作戦「土台を固める月」')+
     fld('stB','本文（改行がそのまま反映されます）',st.body,true,'今月の方針・重点・週次の流れなど')+
     `<div style="font-size:10.5px;color:var(--sub);margin:-6px 0 12px;">ヒント：本文欄は長文OK。見出し行に絵文字を使うと見やすくなります。</div>`+
     `<button class="savebtn" id="stSave">保存する</button>`,
     ()=>{ const ta=$('#stB'); ta.style.height='200px';
-      $('#stSave').onclick=()=>{ setConf('strategy',{title:$('#stT').value.trim(),body:$('#stB').value}); renderHome(); back(); toast('保存しました ✓'); }; });
+      $('#stSave').onclick=()=>{ setConf('strategy',{title:$('#stT').value.trim(),body:$('#stB').value}); renderHome(); if(typeof renderToday==='function') renderToday(); back(); toast('保存しました ✓'); }; });
 }
 
 /* --- 並び替えヘルパー --- */
@@ -2116,29 +2123,30 @@ function t3ParseDue(t){
 }
 function t3Daily(t){ return /\/日|毎日|毎朝|毎晩/.test(t); }
 function t3Step(t){ return t3Daily(t)?t:'15分だけ：'+t; }
-function t3Suggest(){
+function t3Cands(){
   const k=ymNow(), mo=findMonth(k)||{}, dn=(store.mdone&&store.mdone[k])||{}, td=today();
   const wkend=[0,6].includes(new Date().getDay());
   const dos=(mo.do||[]).map((t,i)=>({t,i,due:t3ParseDue(t)})).filter(x=>!dn['d'+x.i])
     .filter(x=>!x.due||x.due.dl||x.due.d<=td); /* 日付つきの予定は当日（または過ぎて未完了）だけ */
   const isFam=x=>T3_FAM.test(x.t);
-  const todayEv=dos.filter(x=>x.due&&!x.due.dl&&x.due.d===td);
-  const famTodayEv=todayEv.find(isFam);
-  const hb=conf('habits').find(h=>/家族/.test(h.t));
-  const famUndated=dos.find(x=>isFam(x)&&!x.due);
-  let fam;
-  if(famTodayEv) fam={k:'fam',t:famTodayEv.t,mi:famTodayEv.i};
-  else if(wkend&&famUndated) fam={k:'fam',t:famUndated.t,mi:famUndated.i};
-  else fam={k:'fam',t:hb?hb.t:'朝晩の家族時間はスマホを置く'};
+  const isEvToday=x=>x.due&&!x.due.dl&&x.due.d===td;
+  /* 家族枠の候補：当日の予定 → （週末は）家族のやること → 家族に関する行動原則 → （平日も）家族のやること */
+  const famDos=dos.filter(isFam), famHabits=conf('habits').filter(h=>/家族|夫婦|子ども|子供/.test(h.t)).map(h=>({k:'fam',t:h.t}));
+  let fam=[...famDos.filter(isEvToday).map(x=>({k:'fam',t:x.t,mi:x.i}))];
+  const famUnd=famDos.filter(x=>!x.due).map(x=>({k:'fam',t:x.t,mi:x.i}));
+  fam=fam.concat(wkend?famUnd:[], famHabits, wkend?[]:famUnd);
+  if(!fam.length) fam=[{k:'fam',t:'朝晩の家族時間はスマホを置く'}];
+  /* 主戦場の候補：当日の予定 → 締切が近い順（15分に分解） → 日付なし → 毎日系 */
   const mains=dos.filter(x=>!isFam(x));
-  const ord=x=>x.due&&!x.due.dl&&x.due.d===td?0:x.due&&x.due.dl?1:!x.due&&!t3Daily(x.t)?2:3;
+  const ord=x=>isEvToday(x)?0:x.due&&x.due.dl?1:!x.due&&!t3Daily(x.t)?2:3;
   mains.sort((a,b)=>ord(a)-ord(b)||((a.due&&b.due)?a.due.d.localeCompare(b.due.d):0)||a.i-b.i);
-  let main;
-  if(mains.length){ const x=mains[0]; main={k:'main',t:ord(x)===0?x.t:t3Step(x.t),mi:x.i}; }
-  else main={k:'main',t:'今月のやることを決める（週・月タブ）'};
+  let main=mains.map(x=>({k:'main',t:ord(x)===0?x.t:t3Step(x.t),mi:x.i}));
+  if(!main.length) main=[{k:'main',t:'今月のやることを決める（週・月タブ）'}];
   const fo=(typeof ndFocus==='function')?ndFocus():[];
-  return [fam, main, fo.length?{k:'nd',t:fo[0].t,ref:fo[0].id}:{k:'nd',t:'やらないことを1つ選ぶ（週・月タブ）'}];
+  const nd=fo.length?fo.map(x=>({k:'nd',t:x.t,ref:x.id})):[{k:'nd',t:'やらないことを1つ選ぶ（週・月タブ）'}];
+  return [fam,main,nd];
 }
+function t3Suggest(rot){ rot=rot||0; return t3Cands().map(c=>c[rot%c.length]); }
 function t3Get(d){ return t3Data()[d]; }
 function t3Ensure(ok){ const D=t3Data(), d=today(); if(!D[d]) D[d]={items:t3Suggest(),done:{},ok:ok?1:0}; return D[d]; }
 function t3State(e,i,d){ const it=e.items[i]; if(it.k==='nd'&&it.ref){ const m=ndMark(d,it.ref); return m===null?undefined:m; } return e.done[i]; }
@@ -2183,7 +2191,10 @@ function renderToday(){
   const mk=ymNow();
   if(!findMonth(mk)) b+=`<div class="card addbtn" id="tbMonth" style="background:var(--tint-blue);border:1.5px dashed #3b6ef5;"><h3 style="color:#3b6ef5;margin:0 0 3px;">🗓 今月のプランが未設定</h3><div style="font-size:11px;color:var(--t2);">やること・やめることを3つずつ（10分）</div></div>`;
   else if(now.getDate()<=3) b+=`<div class="card addbtn" id="tbMonth" style="background:var(--tint-blue);border:1.5px dashed #3b6ef5;"><h3 style="color:#3b6ef5;margin:0 0 3px;">🗓 月初：今月のやる・やめるを確認</h3><div style="font-size:11px;color:var(--t2);">新しい月は始め直しやすいタイミング</div></div>`;
+  const stl=strategyStale();
+  if(stl) b+=`<div class="card addbtn" id="tbStrat" style="background:var(--tint-pink);border:1.5px dashed #ff5d8f;"><h3 style="color:#e0457b;margin:0 0 3px;">🎯 今月の作戦が${stl}月のままです</h3><div style="font-size:11px;color:var(--t2);">タップで今月のプランから作戦を作成（確認してから保存）</div></div>`;
   $('#tBanner').innerHTML=b;
+  if($('#tbStrat')) $('#tbStrat').onclick=()=>editStrategy(strategyFromMonth());
   if($('#tbWeek')) $('#tbWeek').onclick=()=>reviewForm(null);
   if($('#tbMonth')) $('#tbMonth').onclick=()=>switchTab('review');
   /* 今日の3つ */
@@ -2201,12 +2212,15 @@ function renderToday(){
   $('#t3Body').innerHTML=x;
   document.querySelectorAll('#t3Body .t3b').forEach(el=>el.onclick=()=>t3Mark(+el.dataset.i,+el.dataset.v));
   document.querySelectorAll('#t3Body .t3txt').forEach(el=>el.onclick=()=>t3Edit(+el.dataset.i));
-  if($('#t3Redo')) $('#t3Redo').onclick=()=>{ const D=t3Data(); const old=D[d]; const nw=t3Suggest();
+  if($('#t3Redo')) $('#t3Redo').onclick=()=>{ const D=t3Data(); const old=D[d];
+    /* v3.3：押すたびに候補を順番に入れ替える（記録済みの枠は残す） */
+    const rot=((old&&old.rot)||0)+1; const C=t3Cands(); const nw=C.map(c=>c[rot%c.length]);
+    if(old&&C.every((c,i)=>c.length<=1||t3State(old,i,d)!==undefined)){ toast('今月のやることに他の候補がありません。文字をタップで自由に入れ替えできます'); }
     /* v3.2：✓/✗をつけた枠はそのまま残し、未記録の枠だけ入れ替える */
     if(old){ let kept=0; const items=nw.map((it,i)=>{ if(old.items[i]&&t3State(old,i,d)!==undefined){ kept++; return old.items[i]; } return it; });
       const done={}; Object.keys(old.done||{}).forEach(i=>{ if(items[i]===old.items[i]) done[i]=old.done[i]; });
-      D[d]={items,done,ok:old.ok||0}; save(store); renderToday(); toast(kept?`記録済みの${kept}つは残して、残りを提案し直しました`:'今日の予定に合わせて提案し直しました'); }
-    else { renderToday(); toast('今日の予定に合わせて提案し直しました'); } };
+      D[d]={items,done,ok:old.ok||0,rot}; save(store); renderToday(); toast(kept?`記録済みの${kept}つは残して、残りを提案し直しました`:'今日の予定に合わせて提案し直しました'); }
+    else { D[d]={items:nw,done:{},ok:0,rot}; save(store); renderToday(); toast('別の候補を提案しました'); } };
   if($('#t3Ok')) $('#t3Ok').onclick=()=>{ t3Ensure(true).ok=1; save(store); renderToday(); toast('今日の3つを決めました 🌅'); };
   /* 日記 */
   const di=getDiary().find(z=>z.date===d);
