@@ -111,6 +111,20 @@
 
   .miniseg{display:flex; background:var(--chip); border-radius:12px; padding:3px; margin-bottom:13px;}
   .miniseg div{flex:1; text-align:center; font-size:11.5px; padding:8px; border-radius:10px; color:var(--sub); font-weight:700; cursor:pointer;}
+  #p-plan .miniseg div{padding:8px 2px; white-space:nowrap;}
+  .pphead{background:#8c1532; color:#fff; border-radius:18px; padding:16px; margin-bottom:13px;}
+  .ppn{font-size:52px; font-weight:800; line-height:1; margin:2px 0 6px;} .ppn small{font-size:17px; margin-left:6px;}
+  .ppy{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px;}
+  .ppy button{font:700 13px/1 inherit; font-family:inherit; min-height:36px; padding:0 11px; border-radius:18px; border:1px solid #ffffff88; background:none; color:#fff;}
+  .ppy button.on{background:#fff; color:#6d0d25;}
+  .pprow{display:grid; grid-template-columns:5.6em 1fr 2.2em; gap:8px; align-items:center; font-size:12px; margin:6px 0;}
+  .pprow span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .ppd{display:grid; grid-template-columns:repeat(8,1fr); gap:5px;} .ppd i{aspect-ratio:1; max-width:22px; border-radius:50%; border:1.5px dashed #ffffff66;}
+  .ppd .p{border:2px solid #fff;} .ppd .d{background:#fff; border:2px solid #fff;}
+  .ppt{margin:11px 0; font-size:12px; line-height:1.6;} .ppt b{font-size:14px;}
+  .ppb{display:flex; height:16px; border-radius:4px; overflow:hidden; background:var(--chip); margin:3px 0;} .ppb i{background:#c9a3ae;} .ppb u{background:#3b6ef5;}
+  .ppc{padding:10px 0; border-top:1px solid var(--line); font-size:13px;}
+  .ppc div{display:flex; gap:8px; margin-top:6px;} .ppc select{flex:1; min-width:0; min-height:40px; font:inherit; font-size:16px; border:1px solid var(--line); border-radius:10px; background:var(--chip); color:var(--ink); padding:0 6px;}
   .miniseg div.on{background:var(--card); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.08);}
 
   /* tab bar */
@@ -346,7 +360,8 @@
   <div class="body pageview" id="p-plan">
     <div class="navtitle">ビジョン</div>
     <div class="navsub">月1〜四半期に見返す場所 🧭</div>
-    <div class="miniseg"><div data-seg="md">9マンダラ</div><div class="on" data-seg="tl">年表</div><div data-seg="ms">理念</div><div data-seg="tm">チーム</div><div data-seg="mo" style="display:none;">月次</div></div>
+    <div class="miniseg"><div data-seg="pp">スタンプ</div><div data-seg="md">9マンダラ</div><div class="on" data-seg="tl">年表</div><div data-seg="ms">理念</div><div data-seg="tm">チーム</div><div data-seg="mo" style="display:none;">月次</div></div>
+    <div id="seg-pp" style="display:none;"></div>
     <div id="seg-tm" style="display:none;"></div>
     <div id="seg-tl">
       <div class="tl" id="tlList"></div>
@@ -489,7 +504,7 @@
 </div>
 
 <script>
-const APP_VERSION='3.3';
+const APP_VERSION='3.4';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
@@ -622,6 +637,8 @@ function showSeg(seg){
   $('#seg-mo').style.display=seg==='mo'?'block':'none';
   $('#seg-ms').style.display=seg==='ms'?'block':'none';
   if($('#seg-tm')) $('#seg-tm').style.display=seg==='tm'?'block':'none';
+  $('#seg-pp').style.display=seg==='pp'?'block':'none';
+  if(seg==='pp') renderPass();
   if(seg==='mo') renderMonth();
   if(seg==='ms') renderMission();
 }
@@ -671,6 +688,39 @@ function openMandala(i){
     (p.o?`<div class="card" style="background:var(--tint-blue);"><h3 style="color:#3b6ef5;">担当：${esc(p.o)}</h3><div style="font-size:11.5px;color:var(--t2);">チームタブから相談できます。</div></div>`:'')+
     `<div class="card addbtn" style="background:var(--tint-blue);" id="mEdit"><h3 style="color:#3b6ef5;margin:0;">✏️ この柱を編集</h3></div>`,
     ()=>{ $('#mEdit').onclick=()=>pillarForm(i); });
+}
+
+/* ========== v3.4 スタンプ（なりたい自分パスポート） ==========
+   データ：store.pass={'柱/目標':{s:0これから|1動き出した|2やり遂げた, y:達成（見込み）の年}}。目標そのものは9マンダラを使う */
+let ppY=0, ppOpen=-1;
+function ppItems(){ const ps=store.pass||{}; return conf('mandala').map(p=>({p,l:(p.subs||[]).map(t=>{ const k=p.n+'/'+t,v=ps[k]||{}; return {k,t,s:v.s||0,y:v.y||0}; })})); }
+function ppHit(x,y){ return y ? !!x.y&&x.y<=y&&(x.s===2||x.y>=new Date().getFullYear()) : x.s===2; }
+function renderPass(){
+  const el=$('#seg-pp'); if(!el) return;
+  const now=new Date().getFullYear(), g=ppItems(), all=g.flatMap(x=>x.l), T=all.length;
+  if(!T){ el.innerHTML='<div class="card"><div class="empty">9マンダラに具体目標を入れると、ここがスタンプ帳になります</div></div>'; return; }
+  const ys=[...new Set(all.filter(x=>x.y&&(x.s!==2)&&x.y>=now).map(x=>x.y))].sort((a,b)=>a-b);
+  if(ppY&&!ys.includes(ppY)) ppY=0;
+  const cnt=y=>all.filter(x=>ppHit(x,y)).length, n=cnt(ppY), pc=v=>Math.round(v/T*100), mv=all.filter(x=>x.s===1).length;
+  const y8=ys.find(y=>cnt(y)>=Math.round(T*.8)), non=all.filter(x=>x.s!==2&&(!x.y||x.y<now)).length;
+  let prev=cnt(0);
+  el.innerHTML=`<div class="pphead"><div style="font-size:13px;font-weight:700;">${ppY?ppY+'年末の見込み':'今のわたし'}</div><div class="ppn">${n}<small>/ ${T}　${pc(n)}%</small></div>`+
+    `<div style="font-size:12.5px;line-height:1.6;">${ppY?`今より＋${n-cnt(0)}個、残りは${T-n}個`:`やり遂げた${n}個、動き出した${mv}個、これから${T-n-mv}個`}</div>`+
+    `<div class="ppy"><button data-ppy="0" class="${ppY?'':'on'}">今</button>${ys.map(y=>`<button data-ppy="${y}" class="${y===ppY?'on':''}">${y}</button>`).join('')}</div>`+
+    g.map(x=>{ const o=x.l.map(i=>ppHit(i,ppY)?0:i.s===1?1:2).sort(); return `<div class="pprow"><span>${esc(x.p.n)}</span><span class="ppd">${o.map(c=>`<i class="${['d','p',''][c]}"></i>`).join('')}</span><b>${o.filter(c=>!c).length}/${x.l.length}</b></div>`; }).join('')+
+    `<div style="font-size:11px;margin-top:9px;">● やり遂げた　○ 動き出した　点線 これから</div></div>`+
+    `<div class="card"><h3>${y8?`8割がそろうのは${y8}年（あと約${y8-now}年）`:'いつまでに近づける？'}</h3>`+
+    (ys.length?ys.map(y=>{ const a=cnt(y), h=`<div class="ppt"><b>${y}年</b>　${a}個（${pc(a)}%）　＋${a-prev}<div class="ppb"><i style="width:${prev/T*100}%"></i><u style="width:${(a-prev)/T*100}%"></u></div><span style="color:var(--sub)">${all.filter(x=>x.s!==2&&x.y===y).map(x=>esc(x.t)).join('、')}</span></div>`; prev=a; return h; }).join(''):'<div class="empty">下のスタンプ帳で、達成したい年を選んでください</div>')+
+    (non?`<div style="font-size:12px;color:var(--sub);">年が未定、または過ぎた目標が${non}個あります。</div>`:'')+`</div>`+
+    `<div class="card"><h3>スタンプ帳</h3><div style="font-size:12px;color:var(--sub);margin-bottom:6px;">柱をタップすると、状態と年を直せます</div>`+
+    g.map((x,i)=>`<div class="hrow" data-ppo="${i}"><span class="hnum" style="background:${x.p.c}">${x.l.filter(c=>c.s===2).length}</span><div class="t">${x.p.e} ${esc(x.p.n)}</div><span>${ppOpen===i?'▲':'▼'}</span></div>`+
+      (ppOpen===i?x.l.map(c=>`<div class="ppc"><b>${esc(c.t)}</b><div><select data-pps="${esc(c.k)}" aria-label="状態">${['これから','動き出した','やり遂げた'].map((t,v)=>`<option value="${v}"${v===c.s?' selected':''}>${t}</option>`).join('')}</select>`+
+        `<select data-ppv="${esc(c.k)}" aria-label="年"><option value="0">年は未定</option>${(()=>{ const a=[]; for(let y=Math.min(now,c.y||now);y<=now+20;y++) a.push(y); return a; })().map(y=>`<option value="${y}"${y===c.y?' selected':''}>${y}年</option>`).join('')}</select></div></div>`).join(''):'')).join('')+`</div>`;
+  const set=(k,o)=>{ const ps=Object.assign({},store.pass); ps[k]=Object.assign({s:0,y:0},ps[k],o); store.pass=ps; save(store); renderPass(); };
+  el.querySelectorAll('[data-ppy]').forEach(b=>b.onclick=()=>{ ppY=+b.dataset.ppy; renderPass(); });
+  el.querySelectorAll('[data-ppo]').forEach(b=>b.onclick=()=>{ ppOpen=ppOpen===+b.dataset.ppo?-1:+b.dataset.ppo; renderPass(); });
+  el.querySelectorAll('[data-pps]').forEach(b=>b.onchange=()=>{ const s=+b.value; set(b.dataset.pps,s===2?{s,y:now}:{s}); if(s===2) toast('スタンプを押しました 🎉'); });
+  el.querySelectorAll('[data-ppv]').forEach(b=>b.onchange=()=>set(b.dataset.ppv,{y:+b.value}));
 }
 
 /* ========== 月次プラン ========== */
@@ -2079,7 +2129,7 @@ function maybeOnb(){
 /* ========== 初期化 ========== */
 function renderAll(){
   renderHome(); renderPlan(); renderMandala(); renderTeam(); renderHabits();
-  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderWeightQuick(); renderReview(); renderMonth(); renderStudy(); renderND(); updateHome();
+  renderBaby(); renderRecs(); renderMission(); renderDiary(); renderMSeg(); renderWeightQuick(); renderReview(); renderPass(); renderMonth(); renderStudy(); renderND(); updateHome();
   if(typeof renderToday==='function'){ renderToday(); renderPrin(); }
 }
 $('#dDate').value=today();
