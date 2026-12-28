@@ -247,18 +247,21 @@
       <div style="margin-top:9px;font-size:10px;color:var(--sub);">タップで編集 ✏️</div>
     </div>
     <div class="card" id="weightQuickCard">
-      <h3>体重をサッと記録 ⚖️</h3>
+      <h3><span id="wqName">今日の数字</span><button type="button" id="wqPick" style="float:right;border:0;background:var(--chip);color:var(--sub);border-radius:10px;padding:7px 12px;margin:-5px 0 0;font:700 12px inherit;font-family:inherit;">変更</button></h3>
+      <div id="wqEmpty" style="display:none;font-size:12.5px;color:var(--sub);line-height:1.7;">毎日追いかけたい数字を1つ選ぶと、ここでサッと記録できます。</div>
+      <div id="wqMain">
       <div id="wqLatest" style="font-size:11px;color:var(--sub);margin:2px 0 4px;"></div>
       <div class="wqrow">
-        <button class="wqbtn" id="wqMinus" type="button" aria-label="0.1減らす">−</button>
+        <button class="wqbtn" id="wqMinus" type="button" aria-label="減らす">−</button>
         <div style="display:flex;align-items:baseline;">
           <input class="wqval" id="wqVal" type="number" step="0.1" inputmode="decimal" placeholder="--.-">
-          <span class="wqunit">kg</span>
+          <span class="wqunit" id="wqUnit"></span>
         </div>
-        <button class="wqbtn" id="wqPlus" type="button" aria-label="0.1増やす">＋</button>
+        <button class="wqbtn" id="wqPlus" type="button" aria-label="増やす">＋</button>
       </div>
-      <button class="savebtn" id="wqSave">今日の体重を記録する</button>
+      <button class="savebtn" id="wqSave">今日の数字を記録する</button>
       <div id="wqSpark" style="margin-top:12px;"></div>
+      </div>
     </div>
     <div class="card">
       <h3>総合進捗</h3>
@@ -504,7 +507,7 @@
 </div>
 
 <script>
-const APP_VERSION='3.4';
+const APP_VERSION='3.5';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
@@ -1240,27 +1243,40 @@ $('#mAdd').onclick=()=>{
   if(isNaN(v)){ toast('数値を入力してください'); return; }
   store.metrics=store.metrics||{}; const arr=store.metrics[mCur]||[]; const ex=arr.find(x=>x.d===d);
   if(ex) ex.v=v; else arr.push({d,v}); store.metrics[mCur]=arr; save(store); $('#mVal').value=''; renderMetric();
-  if(mCur==='weight' && typeof renderWeightQuick==='function') renderWeightQuick();
+  renderWeightQuick();
   toast(`${cfg.n}を記録しました 📈`);
 };
 
-/* ========== 体重をサッと記録（前回値デフォルト） ========== */
-function weightArr(){ return getMetric('weight').slice().sort((a,b)=>a.d.localeCompare(b.d)); }
+/* ========== v3.5 今日の数字（前回値デフォルト） ==========
+   store.mainK：主役にする数値項目のk。''=出さない。未設定なら、体重の記録がある人だけ体重 */
+function mainK(){ if(store.mainK!==undefined) return store.mainK; return getMetric('weight').length?'weight':null; }
+function mainCfg(){ const k=mainK(); return k?conf('mconf').find(x=>x.k===k)||null:null; }
+function mainStep(c){ return c.k==='weight'||/^(kg|％|%)$/i.test(c.u)?0.1:/^(h|時間)$/i.test(c.u)?0.5:1; }
+function weightArr(){ const c=mainCfg(); return c?getMetric(c.k).slice().sort((a,b)=>a.d.localeCompare(b.d)):[]; }
 function lastWeight(){ const a=weightArr(); return a.length?a[a.length-1]:null; }
 // n日以上前で最も新しい記録（先週比などの基準）
 function weightBefore(days){
   const cut=dateOffset(-days); const a=weightArr();
   let r=null; for(const x of a){ if(x.d<=cut) r=x; else break; } return r||(a.length?a[0]:null);
 }
+function pickMain(){
+  const mc=conf('mconf'), k=mainK(), row=(v,t)=>`<div class="hrow" data-mk="${esc(v)}"><div class="t">${t}</div><span style="color:#3b6ef5;font-weight:800;">${(k||'')===v&&k!==null?'✓':''}</span></div>`;
+  push('今日の数字を選ぶ',
+    `<div style="font-size:12px;color:var(--sub);line-height:1.7;margin:0 2px 10px;">「今日」タブで毎日記録する数字を1つ選びます。変えても、これまでの記録は消えません。</div>`+
+    `<div class="card" style="padding:6px 14px;">${mc.map(c=>row(c.k,`${esc(c.n)}${c.u?`（${esc(c.u)}）`:''}`)).join('')}${row('','数字は出さない')}</div>`+
+    `<div class="card addbtn" style="background:var(--tint-blue);" id="mkNew"><h3 style="color:#3b6ef5;margin:0;">＋ 新しい数字を作る</h3></div>`,
+    ()=>{ document.querySelectorAll('#dbody [data-mk]').forEach(el=>el.onclick=()=>{ setConf('mainK',el.dataset.mk); popN(1); renderWeightQuick(); updateHome(); toast('変更しました ✓'); });
+      $('#mkNew').onclick=()=>metricForm(-1,true); });
+}
 function chip(txt,col){ return `<span style="display:inline-block;background:${col}1e;color:${col};border-radius:9px;padding:3px 8px;font-weight:700;font-size:11px;margin:3px 5px 0 0;">${txt}</span>`; }
 function weightStatsHtml(){
-  const last=lastWeight(); if(!last) return '';
-  const p=conf('profile'); let out='';
+  const last=lastWeight(), c=mainCfg(); if(!last||!c) return '';
+  const isW=c.k==='weight', p=isW?conf('profile'):{}; let out='';
   const ref=weightBefore(7);
   if(ref && ref.d!==last.d){
     const d=Math.round((last.v-ref.v)*10)/10;
-    const col=d<0?'#19c37d':d>0?'#e2682f':'#8a90a0';
-    out+=chip(`先週比 ${d>0?'+':''}${d}kg`,col);
+    const col=!isW?'#3b6ef5':d<0?'#19c37d':d>0?'#e2682f':'#8a90a0';
+    out+=chip(`先週比 ${d>0?'+':''}${d}${esc(c.u)}`,col);
   }
   const gw=parseFloat(p.goalWeight);
   if(!isNaN(gw)){
@@ -1277,22 +1293,27 @@ function weightStatsHtml(){
 }
 function renderWeightQuick(){
   const inp=$('#wqVal'); if(!inp) return;
+  const c=mainCfg(), off=mainK()==='';
+  $('#wqMain').style.display=c?'block':'none'; $('#wqEmpty').style.display=c||off?'none':'block';
+  $('#wqPick').textContent=c?'変更':'選ぶ'; $('#wqName').textContent=c?`${c.n}をサッと記録`:'今日の数字';
+  if(!c) return;
+  const u=esc(c.u); $('#wqUnit').textContent=c.u; $('#wqSave').textContent=`今日の${c.n}を記録する`; inp.step=mainStep(c);
   const last=lastWeight();
   // 未入力(フォーカス外)のときだけ前回値をデフォルト表示
   if(document.activeElement!==inp) inp.value = last? last.v : '';
-  const todays=getMetric('weight').find(x=>x.d===today());
+  const todays=getMetric(c.k).find(x=>x.d===today());
   const info=$('#wqLatest');
   let head;
-  if(todays) head=`今日は <b>${todays.v}kg</b> で記録済み ✓（上書きできます）`;
+  if(todays) head=`今日は <b>${todays.v}${u}</b> で記録済み ✓（上書きできます）`;
   else if(last){
     const diffDays=Math.round((new Date(today())-new Date(last.d))/86400000);
-    head=`前回：${last.v}kg（${fmtDate(last.d)}・${diffDays<=0?'今日':diffDays+'日前'}）`;
-  } else head='初回の体重を入力して記録しましょう';
+    head=`前回：${last.v}${u}（${fmtDate(last.d)}・${diffDays<=0?'今日':diffDays+'日前'}）`;
+  } else head='最初の数字を入力して記録しましょう';
   info.innerHTML=head+weightStatsHtml();
   const sp=$('#wqSpark');
   if(sp){
     const recent=weightArr().slice(-14);
-    const cfg=(conf('mconf').find(x=>x.k==='weight'))||{c:'#19c37d'};
+    const cfg=c;
     sp.innerHTML = recent.length>=2 ? `<div style="font-size:9.5px;color:var(--sub);margin-bottom:3px;">直近${recent.length}件の推移</div>`+sparkline(recent,cfg.c) : '';
   }
 }
@@ -1306,25 +1327,26 @@ function sparkline(data,color){
   const lv=data[data.length-1].v;
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" style="display:block;"><path d="${area}" fill="${color}1e"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(data.length-1).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="2.8" fill="${color}"/></svg>`;
 }
-function stepWeight(delta){
-  const inp=$('#wqVal');
-  const base=parseFloat(inp.value); const last=lastWeight();
-  const cur=isNaN(base)?(last?last.v:60):base;
-  inp.value=(Math.round((cur+delta)*10)/10).toFixed(1);
+function stepWeight(dir){
+  const c=mainCfg(); if(!c) return; const inp=$('#wqVal');
+  const base=parseFloat(inp.value), last=lastWeight();
+  const cur=isNaN(base)?(last?last.v:c.k==='weight'?60:0):base;
+  inp.value=Math.max(0,Math.round((cur+dir*mainStep(c))*10)/10);
 }
 if($('#wqMinus')){
-  $('#wqMinus').onclick=()=>stepWeight(-0.1);
-  $('#wqPlus').onclick=()=>stepWeight(0.1);
+  $('#wqPick').onclick=pickMain;
+  $('#wqMinus').onclick=()=>stepWeight(-1);
+  $('#wqPlus').onclick=()=>stepWeight(1);
   $('#wqSave').onclick=()=>{
-    const v=parseFloat($('#wqVal').value);
-    if(isNaN(v)||v<=0){ toast('体重を入力してください'); return; }
+    const c=mainCfg(); if(!c) return; const v=parseFloat($('#wqVal').value);
+    if(isNaN(v)||v<0||(c.k==='weight'&&v===0)){ toast(`${c.n}を入力してください`); return; }
     const d=today();
-    store.metrics=store.metrics||{}; const arr=store.metrics.weight||[];
+    store.metrics=store.metrics||{}; const arr=store.metrics[c.k]||[];
     const ex=arr.find(x=>x.d===d); if(ex) ex.v=v; else arr.push({d,v});
-    store.metrics.weight=arr; save(store);
+    store.metrics[c.k]=arr; save(store);
     $('#wqVal').blur();
-    renderWeightQuick(); if(typeof renderMSeg==='function' && mCur==='weight') renderMetric();
-    toast(`体重 ${v}kg を記録しました ⚖️`);
+    renderWeightQuick(); if(typeof renderMSeg==='function' && mCur===c.k) renderMetric();
+    toast(`${c.n} ${v}${c.u} を記録しました ✓`);
   };
 }
 
@@ -1364,13 +1386,13 @@ function updateHome(){
   const rf=$('#ringFill'); if(rf){ const c=2*Math.PI*33; rf.style.strokeDashoffset = c*(1-pct/100); }
   const ds=$('#dashStats');
   if(ds){
-    const last=lastWeight(); const ref=weightBefore(7);
+    const last=lastWeight(), ref=weightBefore(7), mc=mainCfg();
     let wv='—', wcol='#8a90a0';
     if(last){ let arw=''; if(ref&&ref.d!==last.d){ const d=last.v-ref.v; arw=d<-0.05?' ▼':d>0.05?' ▲':''; wcol=d<-0.05?'#19c37d':d>0.05?'#e2682f':'#3b6ef5'; } wv=`${last.v}${arw}`; }
     ds.innerHTML =
       dcell('habit','連続', habitStreak(), '#ff7a00')+
       dcell('habit','習慣', `${done}/${tot}`, done>=tot&&tot>0?'#19c37d':'#e2682f')+
-      dcell('weight','体重kg', wv, wcol)+
+      (mc?dcell('weight',esc(mc.n)+esc(mc.u), wv, mc.k==='weight'?wcol:'#3b6ef5'):'')+
       dcell('diary','日記', dHas?'✓':'未', dHas?'#19c37d':'#e2682f')+
       (()=>{ const fo=(typeof ndFocus==='function')?ndFocus():[]; if(!fo.length) return dcell('nd','やらない','—','#8a90a0');
         const ok=fo.filter(x=>ndMark(today(),x.id)===1).length, ng=fo.some(x=>ndMark(today(),x.id)===0);
@@ -1665,7 +1687,7 @@ function listMetrics(){
       document.querySelectorAll('#dbody [data-ed]').forEach(el=>el.onclick=()=>metricForm(+el.dataset.ed));
       bindUp('mconf',renderMSeg,listMetrics); });
 }
-function metricForm(i){
+function metricForm(i,pick){
   const mc=conf('mconf').slice(); const c=i>=0?mc[i]:{k:uid('mk'),n:'',u:'',c:PALETTE[mc.length%PALETTE.length]};
   push(i>=0?'項目を編集':'項目を追加',
     fld('mN','項目名',c.n,false,'例）体重')+
@@ -1678,8 +1700,8 @@ function metricForm(i){
         const n=$('#mN').value.trim(); if(!n){ toast('項目名を入力してください'); return; }
         const o={k:c.k,n,u:$('#mU').value.trim(),c:col};
         if(i>=0) mc[i]=o; else mc.push(o);
-        setConf('mconf',mc); renderMSeg(); popN(2); listMetrics(); toast('保存しました ✓'); };
-      const del=$('#mDel'); if(del) del.onclick=()=>{ mc.splice(i,1); setConf('mconf',mc); renderMSeg(); popN(2); listMetrics(); toast('削除しました'); };
+        setConf('mconf',mc); if(pick) setConf('mainK',o.k); renderMSeg(); popN(2); if(!pick) listMetrics(); renderWeightQuick(); updateHome(); toast('保存しました ✓'); };
+      const del=$('#mDel'); if(del) del.onclick=()=>{ mc.splice(i,1); setConf('mconf',mc); if(store.mainK===c.k) setConf('mainK',''); renderMSeg(); popN(2); listMetrics(); renderWeightQuick(); updateHome(); toast('削除しました'); };
     });
 }
 
