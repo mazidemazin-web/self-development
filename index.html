@@ -411,7 +411,7 @@
     <div id="habitTodayBar"></div>
     <div class="card addbtn" style="background:var(--tint-blue);" id="habitEditBtn"><h3 style="color:#3b6ef5;margin:0;">✏️ 行動原則を追加・編集する</h3></div>
     <div class="card" id="ndCard">
-      <h3>🚫 やらないことリスト（実験中）</h3>
+      <h3>🚫 悪い習慣をやめる（1つずつ実験）</h3>
       <div id="ndBody"></div>
     </div>
     <div class="card">
@@ -518,7 +518,7 @@
 </div>
 
 <script>
-const APP_VERSION='3.6';
+const APP_VERSION='3.6.1';
 const LS='naritai2026';
 function load(){ try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}} }
 function save(s){ localStorage.setItem(LS, JSON.stringify(s)); if(window.CL_ON) cloudOnSave(); }
@@ -758,8 +758,8 @@ function renderHb(){
   const card=x=>{ const v=hbLv(x); return `<div class="hbc" data-hbe="${x.id}">${esc(x.t)}<div class="hbbar"><i style="width:${v.pct}%"></i></div><small>${x.w?'待機中':v.name}・${v.n}個・週${x.f||7}回</small></div>`; };
   const bad=x=>{ const n=Object.values(ndData().log).filter(l=>l[x.id]===1).length, p=x.st==='done'?100:x.st==='focus'?Math.round(Math.min(12,ndStats(x).ok)/12*100):0; return `<div class="hbc" data-nde="${x.id}">${esc(x.t)}<div class="hbbar"><i style="width:${p}%;background:#c0213f;"></i></div><small>${{done:'卒業',focus:'実験中',wait:'待機中'}[x.st]||''}・守れた${n}日</small></div>`; };
   B.innerHTML=`<h3>良い習慣・悪い習慣</h3><div class="hb2"><div><h4 style="color:#19875a;">育てる</h4>${b.items.map(card).join('')||'<small>まだありません</small>'}</div><div><h4 style="color:#c0213f;">手放す</h4>${ndData().items.map(bad).join('')||'<small>まだありません</small>'}</div></div>`+
-    `<button class="savebtn" id="hbNew" style="background:var(--chip);color:var(--ink);font-size:12.5px;padding:11px;margin-top:4px;">＋ 良い習慣を追加</button><div style="font-size:11px;color:var(--sub);margin-top:8px;line-height:1.6;">種 → 芽 → 育ち中 → 習慣。毎日の習慣なら66回、週1回なら約10回が目安です（アプリ独自の目安）。</div>`;
-  $('#hbNew').onclick=()=>hbForm(null);
+    `<div style="display:flex;gap:9px;margin-top:4px;"><button class="savebtn" id="hbNew" style="background:var(--chip);color:#19875a;font-size:12.5px;padding:11px 4px;">＋ 良い習慣</button><button class="savebtn" id="hbNewNd" style="background:var(--chip);color:#c0213f;font-size:12.5px;padding:11px 4px;">＋ 悪い習慣</button></div><div style="font-size:11px;color:var(--sub);margin-top:8px;line-height:1.6;">種 → 芽 → 育ち中 → 習慣。毎日の習慣なら66回、週1回なら約10回が目安です（アプリ独自の目安）。<br>悪い習慣は、下の「待機中」で「始める」を押すと、今日のスタンプに出ます。</div>`;
+  $('#hbNew').onclick=()=>hbForm(null); $('#hbNewNd').onclick=()=>ndForm(null);
   B.querySelectorAll('[data-hbe]').forEach(e=>e.onclick=()=>hbForm(e.dataset.hbe));
   B.querySelectorAll('[data-nde]').forEach(e=>e.onclick=()=>ndForm(e.dataset.nde));
 }
@@ -1448,7 +1448,7 @@ $('#bkImport').onchange=(e)=>{
       data.ndAdd.forEach(x=>{ if(x&&x.t&&!nd.items.some(y=>y.t===x.t)){ nd.items.push({id:uid('n'),t:x.t,alt:x.alt||'',st:'wait',start:'',end:''}); ndN++; } });
       store.nd=nd; delete data.ndAdd; }
     store=Object.assign({},store,data); save(store); renderAll();
-    if(ndN) setTimeout(()=>toast(`やらないことを${ndN}件 待機中に追加しました`),1600);
+    if(ndN) setTimeout(()=>toast(`悪い習慣を${ndN}件 待機中に追加しました`),1600);
     toast('読み込み完了 ✓'); }catch(err){ toast('読み込み失敗：JSONを確認してください'); } };
   r.readAsText(f); e.target.value='';
 };
@@ -1977,7 +1977,7 @@ const ndCanGrad_=it=>{ const s=ndStats(it); return s.day>=14&&s.ok>=12; };
 function ndSet(id,v){
   const d=ndData(), t=today(); const l=d.log[t]||{};
   if(l[id]===v) delete l[id]; else l[id]=v;
-  d.log[t]=l; save(store); renderND(); renderHb(); updateHome();
+  d.log[t]=l; save(store); renderND(); updateHome();
   if(l[id]===0) toast('記録しました。1日の失敗は習慣化にほぼ影響しません。明日また 🌱');
   else if(l[id]===1) toast('守れた ✓ ナイス！');
 }
@@ -2020,7 +2020,6 @@ function renderND(){
       done.map(it=>`<div style="font-size:12px;color:var(--t2);margin:4px 0;">✓ ${esc(it.t)} <span style="font-size:10px;color:var(--t3);">${fmtDate(it.start)}〜${fmtDate(it.end||'')}</span></div>`).join('');
   }
   h+=`<div style="display:flex;gap:8px;margin-top:12px;">`+
-    `<button class="savebtn" id="ndAdd" style="font-size:12.5px;padding:12px 6px;background:var(--chip);color:var(--ink);">＋ 追加</button>`+
     `<button class="savebtn" id="ndCopy" style="font-size:12.5px;padding:12px 6px;background:#19c37d;">📋 今週の記録（note用）</button></div>`;
   box.innerHTML=h;
   document.querySelectorAll('.ndBtn').forEach(b=>b.onclick=()=>ndSet(b.dataset.id,+b.dataset.v));
@@ -2028,8 +2027,8 @@ function renderND(){
   document.querySelectorAll('.ndStart').forEach(b=>b.onclick=()=>ndStart(b.dataset.id));
   document.querySelectorAll('.ndGrad').forEach(b=>b.onclick=()=>ndGraduate(b.dataset.id));
   if($('#ndMemo')) $('#ndMemo').onchange=e=>{ const v=e.target.value.trim(); if(v) ndData().memo[today()]=v; else delete ndData().memo[today()]; save(store); toast('メモを保存しました'); };
-  $('#ndAdd').onclick=()=>ndForm(null);
   $('#ndCopy').onclick=ndCopyWeek;
+  renderHb();
 }
 function ndStart(id){
   const it=ndData().items.find(x=>x.id===id); if(!it) return;
@@ -2062,8 +2061,8 @@ function ndForm(id){
   const d=ndData(), it=id?d.items.find(x=>x.id===id):null;
   const have=new Set(d.items.map(x=>x.t));
   const tpl=ND_TPL.filter(x=>!have.has(x.t));
-  push(it?'やらないことを編集':'やらないことを追加',
-    fld('ndT','やらないこと',it?it.t:'',false,'例）21時以降は食べない')+
+  push(it?'悪い習慣を編集':'悪い習慣を追加',
+    fld('ndT','やめたい習慣（〜しない）',it?it.t:'',false,'例）21時以降は食べない')+
     fld('ndAlt','代わりにやること（もし〜なら → 〇〇する）',it?it.alt:'',true,'例）21時以降にお腹が空いたら → 温かいお茶を飲む')+
     `<div style="font-size:10.5px;color:var(--t3);line-height:1.6;margin:-4px 0 12px;">「〜しない」と決めるだけだと、かえってその行動を意識してしまうことがあります。<b>代わりの行動</b>を決めておくと効果的です。</div>`+
     `<button class="savebtn" id="ndSave" style="margin-bottom:9px;">保存する</button>`+
@@ -2075,7 +2074,7 @@ function ndForm(id){
     ()=>{
       $('#ndSave').onclick=()=>{
         const t=$('#ndT').value.trim(), alt=$('#ndAlt').value.trim();
-        if(!t){ toast('やらないことを入力してください'); return; }
+        if(!t){ toast('やめたい習慣を入力してください'); return; }
         if(it){ it.t=t; it.alt=alt; } else d.items.push({id:uid('n'),t,alt,st:'wait',start:'',end:''});
         save(store); renderND(); closeDetail(); toast(it?'保存しました':'待機中に追加しました');
       };
@@ -2091,7 +2090,7 @@ function ndCopyWeek(){
   const d=ndData(), its=d.items.filter(x=>x.st==='focus'||(x.st==='done'&&x.end>=dateOffset(-6)));
   if(!its.length){ toast('実験中の項目がありません'); return; }
   const days=[]; for(let i=6;i>=0;i--) days.push(dateOffset(-i));
-  let md=`## やらないことリスト 実験記録（${fmtDate(days[0])}〜${fmtDate(days[6])}）\n\n`;
+  let md=`## 悪い習慣をやめる 実験記録（${fmtDate(days[0])}〜${fmtDate(days[6])}）\n\n`;
   its.forEach(it=>{
     const s=ndStats(it);
     md+=`### ${it.t}（${s.day}日目${it.st==='done'?'・卒業':''}）\n`;
@@ -2296,7 +2295,7 @@ function t3Cands(){
   let main=mains.map(x=>({k:'main',t:ord(x)===0?x.t:t3Step(x.t),mi:x.i}));
   if(!main.length) main=[{k:'main',t:'今月のやることを決める（週・月タブ）'}];
   const fo=(typeof ndFocus==='function')?ndFocus():[];
-  const nd=fo.length?fo.map(x=>({k:'nd',t:x.t,ref:x.id})):[{k:'nd',t:'やらないことを1つ選ぶ（週・月タブ）'}];
+  const nd=fo.length?fo.map(x=>({k:'nd',t:x.t,ref:x.id})):[{k:'nd',t:'やめる習慣を1つ選ぶ（週・月タブ）'}];
   return [fam,main,nd];
 }
 function t3Suggest(rot){ rot=rot||0; return t3Cands().map(c=>c[rot%c.length]); }
